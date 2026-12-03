@@ -5,10 +5,9 @@
 **3D custom jewelry storefront, interactive charm studio, and order platform built with Next.js 16, Three.js, and Supabase.**
 
 [![CI](https://github.com/doducanhkhoi-ops/astrix-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/doducanhkhoi-ops/astrix-web/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/doducanhkhoi-ops/astrix-web/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/doducanhkhoi-ops/astrix-web/actions/workflows/codeql.yml)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.4-000000.svg)](https://nextjs.org/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6.svg)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/github/license/doducanhkhoi-ops/astrix-web)](./LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](./LICENSE)
 
 </div>
 
@@ -98,7 +97,6 @@ npm run build
 | --- | --- | --- |
 | **Unit Tests** | `node --test` (Node 24) | PayOS `HMAC-SHA256` webhook verification, VietQR URL encoding, config guards |
 | **Typecheck & Build** | `tsc --noEmit` + `next build` | Full App Router, API routes, and 3D client compilation (`24` routes) |
-| **SAST** | GitHub CodeQL | Static vulnerability analysis across TypeScript & JavaScript |
 
 ---
 
