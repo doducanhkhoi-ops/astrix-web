@@ -144,7 +144,7 @@ function OrderDoneContent() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-              {paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' && (
+              {paymentInfo?.mode === 'vietqr_static' && paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' && (
                 <div className="sm:col-span-5 flex justify-center">
                   <img
                     src={paymentInfo.qrImageUrl}
@@ -153,7 +153,7 @@ function OrderDoneContent() {
                   />
                 </div>
               )}
-              <div className={`${paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' ? 'sm:col-span-7' : 'sm:col-span-12'} space-y-1.5`}>
+              <div className={`${paymentInfo?.mode === 'vietqr_static' && paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' ? 'sm:col-span-7' : 'sm:col-span-12'} space-y-1.5`}>
                 <div><strong>Ngân hàng:</strong> {paymentInfo?.bankInfo?.bankId || 'MB'}</div>
                 <div>
                   <strong>Số tài khoản:</strong> {paymentInfo?.bankInfo?.accountNo || '0786398998'} ·{' '}
