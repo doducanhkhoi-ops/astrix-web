@@ -1,0 +1,1339 @@
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { CategoryId, VoucherScope, formatVND } from '@/data/catalog';
+import { useStore } from '@/context/store-context';
+import type { AdminProduct, FeedbackRecord, OrderRecord, OrderStatus, StoreSettings, VoucherRecord } from '@/lib/server-db';
+
+type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'vouchers' | 'feedback' | 'settings';
+
+const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: 'Chờ xác nhận',
+  crafting: 'Đang chế tác',
+  shipped: 'Đã bàn giao VC',
+  delivering: 'Đang giao hàng',
+  delivered: 'Đã giao thành công',
+  cancelled: 'Đã hủy'
+};
+
+export default function AdminPage() {
+  const { refreshAdminAuth } = useStore();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
+
+  const [emailInput, setEmailInput] = useState('admin@astrix.vn');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  const [tab, setTab] = useState<AdminTab>('overview');
+  const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [vouchers, setVouchers] = useState<VoucherRecord[]>([]);
+  const [feedbacks, setFeedbacks] = useState<FeedbackRecord[]>([]);
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [fbFilter, setFbFilter] = useState<'all' | 'chat_escalation' | 'review'>('all');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+
+  // New voucher form state
+  const [newVoucher, setNewVoucher] = useState({
+    code: '',
+    scope: 'all' as VoucherScope,
+    targetCategory: 'rings' as CategoryId,
+    targetProductIds: [] as string[],
+    type: 'percent' as 'percent' | 'fixed',
+    value: 10,
+    minOrder: 300000,
+    note: ''
+  });
+
+  // New product form state
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newProd, setNewProd] = useState({
+    name: '',
+    sku: '',
+    category: 'necklaces' as CategoryId,
+    price: 550000,
+    originalPrice: 0,
+    stock: 10,
+    badge: 'Mới',
+    image: '/astrix-sample-images/products/1_main.jpg',
+    hoverImage: '/astrix-sample-images/products/1_hover.jpg',
+    shortDesc: '',
+    charmSupported: true,
+    dualMaterial: false
+  });
+
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashNotice = (msg: string) => {
+    setNotice(msg);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(null), 3200);
+  };
+
+  const loadAdminData = useCallback(async () => {
+    const [pRes, oRes, vRes, fRes, sRes] = await Promise.all([
+      fetch('/api/products?all=1'),
+      fetch('/api/orders'),
+      fetch('/api/vouchers'),
+      fetch('/api/feedback'),
+      fetch('/api/settings')
+    ]);
+    const [pJson, oJson, vJson, fJson, sJson] = await Promise.all([
+      pRes.json(),
+      oRes.json(),
+      vRes.json(),
+      fRes.json(),
+      sRes.json()
+    ]);
+    if (pJson.ok) setProducts(pJson.products);
+    if (oJson.ok) setOrders(oJson.orders);
+    if (vJson.ok && Array.isArray(vJson.vouchers)) setVouchers(vJson.vouchers);
+    if (fJson.ok) setFeedbacks(fJson.feedbacks);
+    if (sJson.ok) setSettings(sJson.settings);
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/admin/auth')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.authenticated) {
+          setAuthenticated(true);
+          setAdminEmail(d.email || 'admin@astrix.vn');
+          void loadAdminData();
+        }
+      })
+      .finally(() => setAuthChecked(true));
+  }, [loadAdminData]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoggingIn(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput, password: passwordInput })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setAuthError(data.message || 'Đăng nhập thất bại.');
+      } else {
+        setAuthenticated(true);
+        setAdminEmail(data.email);
+        setPasswordInput('');
+        await Promise.all([loadAdminData(), refreshAdminAuth()]);
+      }
+    } catch {
+      setAuthError('Không thể kết nối máy chủ.');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/auth', { method: 'DELETE' });
+    setAuthenticated(false);
+    await refreshAdminAuth();
+  };
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newProd)
+    });
+    const data = await res.json();
+    if (data.ok) {
+      setProducts((prev) => [data.product, ...prev]);
+      setShowAddForm(false);
+      setNewProd({
+        name: '',
+        sku: '',
+        category: 'necklaces',
+        price: 550000,
+        originalPrice: 0,
+        stock: 10,
+        badge: 'Mới',
+        image: '/astrix-sample-images/products/1_main.jpg',
+        hoverImage: '/astrix-sample-images/products/1_hover.jpg',
+        shortDesc: '',
+        charmSupported: true,
+        dualMaterial: false
+      });
+      flashNotice(`Đã thêm sản phẩm "${data.product.name}".`);
+    } else {
+      flashNotice(data.message || 'Không thể thêm sản phẩm.');
+    }
+  };
+
+  const handleUpdateProduct = async (id: string, patch: Partial<AdminProduct> & { clearOriginalPrice?: boolean }) => {
+    try {
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setProducts((prev) => prev.map((p) => (p.id === id ? data.product : p)));
+        flashNotice('Đã cập nhật sản phẩm.');
+      } else {
+        flashNotice(data.message || 'Không thể cập nhật sản phẩm.');
+      }
+    } catch {
+      flashNotice('Lỗi kết nối khi cập nhật sản phẩm.');
+    }
+  };
+
+  const handleReorderProduct = async (id: string, direction: 'top' | 'up' | 'down') => {
+    try {
+      const res = await fetch('/api/products/reorder', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, direction })
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.products)) {
+        setProducts(data.products);
+        flashNotice('Đã cập nhật thứ tự hiển thị sản phẩm.');
+      }
+    } catch {
+      flashNotice('Không thể sắp xếp lại sản phẩm.');
+    }
+  };
+
+  const handleDeleteProduct = async (id: string, name: string) => {
+    if (!window.confirm(`Xóa sản phẩm "${name}" khỏi danh mục?`)) return;
+    try {
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.ok) {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+        flashNotice(`Đã xóa "${name}".`);
+      } else {
+        flashNotice(data.message || 'Không thể xóa sản phẩm.');
+      }
+    } catch {
+      flashNotice('Lỗi kết nối khi xóa sản phẩm.');
+    }
+  };
+
+  const handleUpdateOrderStatus = async (id: string, status: OrderStatus) => {
+    try {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setOrders((prev) => prev.map((o) => (o.id === id ? data.order : o)));
+        fetch('/api/products?all=1', { cache: 'no-store' })
+          .then((r) => r.json())
+          .then((pData) => {
+            if (pData?.ok && Array.isArray(pData.products)) setProducts(pData.products);
+          })
+          .catch(() => {});
+        flashNotice(`Đã chuyển đơn #${id} sang "${ORDER_STATUS_LABELS[status]}".`);
+      } else {
+        flashNotice(data.message || 'Không thể cập nhật đơn hàng.');
+      }
+    } catch {
+      flashNotice('Lỗi kết nối khi cập nhật đơn hàng.');
+    }
+  };
+
+  const handleUpdateFeedback = async (id: string, patch: { status?: FeedbackRecord['status']; adminReply?: string }): Promise<boolean> => {
+    try {
+      const res = await fetch(`/api/feedback/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setFeedbacks((prev) => prev.map((f) => (f.id === id ? data.feedback : f)));
+        flashNotice('Đã cập nhật phản hồi khách hàng.');
+        return true;
+      }
+      flashNotice(data.message || 'Không thể cập nhật phản hồi.');
+      return false;
+    } catch {
+      flashNotice('Lỗi kết nối khi cập nhật phản hồi.');
+      return false;
+    }
+  };
+
+  const handleDeleteFeedback = async (id: string) => {
+    if (!window.confirm('Xóa phản hồi này?')) return;
+    try {
+      const res = await fetch(`/api/feedback/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.ok) {
+        setFeedbacks((prev) => prev.filter((f) => f.id !== id));
+        flashNotice('Đã xóa phản hồi.');
+      } else {
+        flashNotice(data.message || 'Không thể xóa phản hồi.');
+      }
+    } catch {
+      flashNotice('Lỗi kết nối khi xóa phản hồi.');
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setSettings(data.settings);
+        flashNotice('Đã lưu cài đặt cửa hàng.');
+      } else {
+        flashNotice(data.message || 'Không thể lưu cài đặt.');
+      }
+    } catch {
+      flashNotice('Lỗi kết nối khi lưu cài đặt.');
+    }
+  };
+
+  if (!authChecked) {
+    return <div className="astrix-container py-20 text-center text-xs text-[var(--text-secondary)]">Đang kiểm tra phiên quản trị...</div>;
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="astrix-container py-16 flex justify-center">
+        <form onSubmit={handleLogin} className="w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-soft)] p-7 space-y-5">
+          <div className="border-b border-[var(--border-soft)] pb-3">
+            <p className="eyebrow">ASTRIX Backoffice</p>
+            <h1 className="font-display text-3xl font-semibold text-[var(--text-primary)]">Đăng nhập Quản trị</h1>
+          </div>
+
+          {authError && (
+            <div className="p-3 bg-[#fff1f0] border border-[#d67a7a] text-xs text-[#8f2929]">{authError}</div>
+          )}
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider">Email quản trị</label>
+            <input
+              type="email"
+              required
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              className="w-full px-3 py-2 text-xs bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider">Mật khẩu</label>
+            <input
+              type="password"
+              required
+              value={passwordInput}
+              onChange={(e) => setPasswordInput(e.target.value)}
+              placeholder="Nhập mật khẩu quản trị..."
+              className="w-full px-3 py-2 text-xs bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+
+          <button type="submit" disabled={loggingIn} className="btn-solid w-full">
+            {loggingIn ? 'Đang xác thực...' : 'Đăng nhập Admin'}
+          </button>
+
+          <p className="text-[11px] text-[var(--text-secondary)] bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-soft)]">
+            Tài khoản mặc định local: <strong>admin@astrix.vn</strong> / <strong>Astrix@2026</strong> (có thể đổi qua biến môi trường <code>ADMIN_PASSWORD</code>).
+          </p>
+        </form>
+      </div>
+    );
+  }
+
+  const totalRevenue = orders
+    .filter((o) => o.status !== 'cancelled')
+    .reduce((sum, o) => sum + o.total, 0);
+  const pendingOrders = orders.filter((o) => o.status === 'pending' || o.status === 'crafting').length;
+  const openFeedbacks = feedbacks.filter((f) => f.status === 'open').length;
+  const lowStockProducts = products.filter((p) => p.stock <= 5);
+  const filteredFeedbacks = feedbacks.filter((f) => (fbFilter === 'all' ? true : f.type === fbFilter));
+
+  return (
+    <div className="astrix-container py-8 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
+        <div>
+          <p className="eyebrow">ASTRIX Backoffice · {adminEmail}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">Trang Quản Trị Cửa Hàng</h1>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <Link href="/shop" className="btn-outline px-4 py-2 text-xs">
+            Xem cửa hàng
+          </Link>
+          <button type="button" onClick={handleLogout} className="btn-solid px-4 py-2 text-xs">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
+      {notice && (
+        <div className="p-3 bg-[var(--bg-elevated)] border border-[var(--accent-warm)] text-xs font-medium text-[var(--text-primary)]">
+          {notice}
+        </div>
+      )}
+
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-[var(--border-soft)] pb-3">
+        {[
+          { id: 'overview', label: 'Tổng quan' },
+          { id: 'products', label: `Hàng hóa (${products.length})` },
+          { id: 'orders', label: `Đơn hàng (${orders.length})` },
+          { id: 'customers', label: 'Khách hàng & Xuất Sheet' },
+          { id: 'vouchers', label: `Voucher (${vouchers.length})` },
+          { id: 'feedback', label: `Phản hồi & Chat AI (${openFeedbacks} mới)` },
+          { id: 'settings', label: 'Cài đặt cửa hàng' }
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id as AdminTab)}
+            className={`px-4 py-2 text-xs font-semibold border transition-colors ${
+              tab === t.id
+                ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                : 'bg-[var(--bg-card)] border-[var(--border-soft)] text-[var(--text-primary)]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* TAB 1: OVERVIEW */}
+      {tab === 'overview' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Doanh thu ước tính</div>
+              <div className="font-display text-3xl font-semibold mt-1 tabular-nums">{formatVND(totalRevenue)}</div>
+            </div>
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Đơn đang xử lý</div>
+              <div className="font-display text-3xl font-semibold mt-1">{pendingOrders}</div>
+            </div>
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Sản phẩm / Sắp hết hàng</div>
+              <div className="font-display text-3xl font-semibold mt-1">
+                {products.length} <span className="text-base text-[var(--text-secondary)]">({lowStockProducts.length} tồn ≤ 5)</span>
+              </div>
+            </div>
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Phản hồi / Chat AI mới</div>
+              <div className="font-display text-3xl font-semibold mt-1">{openFeedbacks}</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
+              <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
+                <h2 className="font-display text-xl font-semibold">Đơn hàng gần nhất</h2>
+                <button type="button" onClick={() => setTab('orders')} className="text-xs underline">Xem tất cả</button>
+              </div>
+              {orders.slice(0, 4).map((o) => (
+                <div key={o.id} className="flex items-center justify-between text-xs py-2 border-b border-[var(--border-soft)] last:border-0">
+                  <div>
+                    <div className="font-semibold">#{o.id} · {o.customerName}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">{o.items.length} sản phẩm · {o.paymentMethod}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-semibold tabular-nums">{formatVND(o.total)}</div>
+                    <div className="text-[10px] uppercase text-[var(--accent-muted)]">{ORDER_STATUS_LABELS[o.status]}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
+              <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
+                <h2 className="font-display text-xl font-semibold">Yêu cầu từ Chatbox AI &amp; Đánh giá mới</h2>
+                <button type="button" onClick={() => setTab('feedback')} className="text-xs underline">Xử lý ngay</button>
+              </div>
+              {feedbacks.slice(0, 4).map((f) => (
+                <div key={f.id} className="text-xs py-2 border-b border-[var(--border-soft)] last:border-0 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold">{f.customerName}</span>
+                    <span className="text-[10px] uppercase px-2 py-0.5 bg-[var(--bg-elevated)] border border-[var(--border-soft)]">
+                      {f.type === 'chat_escalation' ? `AI → ${f.channel.toUpperCase()}` : `Đánh giá ${f.rating}★`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2">{f.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: PRODUCTS CRUD */}
+      {tab === 'products' && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[var(--text-secondary)]">
+              Thêm mới, điều chỉnh giá, tồn kho hoặc ẩn/xóa sản phẩm (đồng bộ trực tiếp với Cửa hàng).
+            </p>
+            <button type="button" onClick={() => setShowAddForm((v) => !v)} className="btn-solid px-4 py-2 text-xs">
+              {showAddForm ? 'Đóng biểu mẫu' : '+ Thêm sản phẩm mới'}
+            </button>
+          </div>
+
+          {showAddForm && (
+            <form onSubmit={handleCreateProduct} className="p-5 bg-[var(--bg-card)] border border-[var(--accent-warm)] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label className="block font-semibold mb-1">Tên sản phẩm *</label>
+                <input
+                  required
+                  value={newProd.name}
+                  onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
+                  placeholder="VD: Dây chuyền Sao Bắc Đẩu"
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Danh mục *</label>
+                <select
+                  value={newProd.category}
+                  onChange={(e) => setNewProd({ ...newProd, category: e.target.value as CategoryId })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                >
+                  <option value="necklaces">Vòng cổ</option>
+                  <option value="bracelets">Vòng tay</option>
+                  <option value="rings">Nhẫn</option>
+                  <option value="earrings">Khuyên tai</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Giá bán (VNĐ) *</label>
+                <input
+                  type="number"
+                  min={10000}
+                  step={1000}
+                  required
+                  value={newProd.price}
+                  onChange={(e) => setNewProd({ ...newProd, price: Number(e.target.value) })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Tồn kho</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={newProd.stock}
+                  onChange={(e) => setNewProd({ ...newProd, stock: Number(e.target.value) })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Nhãn nổi bật</label>
+                <input
+                  value={newProd.badge}
+                  onChange={(e) => setNewProd({ ...newProd, badge: e.target.value })}
+                  placeholder="Mới / Best Seller / Thủ công"
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Đường dẫn ảnh</label>
+                <input
+                  value={newProd.image}
+                  onChange={(e) => setNewProd({ ...newProd, image: e.target.value })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block font-semibold mb-1">Mô tả ngắn</label>
+                <input
+                  value={newProd.shortDesc}
+                  onChange={(e) => setNewProd({ ...newProd, shortDesc: e.target.value })}
+                  placeholder="Mô tả ngắn gọn chất liệu và thiết kế..."
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Giá gốc trước giảm (VNĐ, nếu có)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={newProd.originalPrice}
+                  onChange={(e) => setNewProd({ ...newProd, originalPrice: Number(e.target.value) })}
+                  placeholder="0 nếu không giảm"
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Ảnh khi đeo (Hover)</label>
+                <input
+                  value={newProd.hoverImage}
+                  onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div className="flex items-end gap-4">
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={newProd.charmSupported}
+                    onChange={(e) => setNewProd({ ...newProd, charmSupported: e.target.checked })}
+                  />
+                  Phối charm 3D
+                </label>
+              </div>
+              <div className="md:col-span-3 flex justify-end">
+                <button type="submit" className="btn-solid px-6 py-2 text-xs">Lưu sản phẩm</button>
+              </div>
+            </form>
+          )}
+
+          <div className="overflow-x-auto bg-[var(--bg-card)] border border-[var(--border-soft)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th className="p-3">Thứ tự</th>
+                  <th className="p-3">Sản phẩm</th>
+                  <th className="p-3">Danh mục</th>
+                  <th className="p-3">Giá bán / Giảm nhanh</th>
+                  <th className="p-3">Tồn kho</th>
+                  <th className="p-3">Trạng thái</th>
+                  <th className="p-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-soft)]">
+                {products.map((p, idx) => (
+                  <tr key={p.id}>
+                    <td className="p-3 whitespace-nowrap">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleReorderProduct(p.id, 'top')}
+                          title="Đưa lên đầu"
+                          className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
+                        >
+                          Đầu
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleReorderProduct(p.id, 'up')}
+                          title="Lên"
+                          className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === products.length - 1}
+                          onClick={() => handleReorderProduct(p.id, 'down')}
+                          title="Xuống"
+                          className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    </td>
+                    <td className="p-3 flex items-center gap-3">
+                      <img src={p.image} alt={p.name} className="w-11 h-11 object-cover border border-[var(--border-soft)] shrink-0" />
+                      <div>
+                        <div className="font-semibold text-[var(--text-primary)]">{p.name}</div>
+                        <div className="text-[10px] text-[var(--text-secondary)]">
+                          {p.sku} · {p.badge} · ★ {p.rating} ({p.reviewCount})
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-3">{p.categoryLabel}</td>
+                    <td className="p-3 space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          key={`${p.id}-price-${p.price}`}
+                          type="number"
+                          min={1000}
+                          step={1000}
+                          defaultValue={p.price}
+                          onBlur={(e) => {
+                            const val = Number(e.target.value);
+                            if (val > 0 && val !== p.price) void handleUpdateProduct(p.id, { price: val });
+                          }}
+                          className="w-24 px-2 py-1 bg-[var(--bg-page)] border border-[var(--border-soft)] tabular-nums"
+                        />
+                        {p.originalPrice && p.originalPrice > p.price && (
+                          <span className="text-[10px] line-through text-[var(--text-secondary)]">
+                            {formatVND(p.originalPrice)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {[10, 20].map((pct) => (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={() => {
+                              const base = p.originalPrice && p.originalPrice > p.price ? p.originalPrice : p.price;
+                              const salePrice = Math.round((base * (100 - pct)) / 100 / 1000) * 1000;
+                              void handleUpdateProduct(p.id, {
+                                originalPrice: base,
+                                price: salePrice,
+                                badge: `-${pct}%`
+                              });
+                            }}
+                            className="px-1.5 py-0.5 border border-[var(--border-soft)] bg-[var(--bg-page)] text-[10px] hover:border-[var(--accent-warm)]"
+                          >
+                            -{pct}%
+                          </button>
+                        ))}
+                        {p.originalPrice && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleUpdateProduct(p.id, {
+                                price: p.originalPrice,
+                                clearOriginalPrice: true,
+                                badge: 'Bạc 925'
+                              })
+                            }
+                            className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] text-[var(--text-secondary)] hover:underline"
+                          >
+                            Bỏ sale
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      <input
+                        key={`${p.id}-stock-${p.stock}`}
+                        type="number"
+                        min={0}
+                        defaultValue={p.stock}
+                        onBlur={(e) => {
+                          const val = Number(e.target.value);
+                          if (val >= 0 && val !== p.stock) void handleUpdateProduct(p.id, { stock: val });
+                        }}
+                        className="w-16 px-2 py-1 bg-[var(--bg-page)] border border-[var(--border-soft)] tabular-nums"
+                      />
+                    </td>
+                    <td className="p-3">
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateProduct(p.id, { active: !p.active })}
+                        className={`px-2.5 py-1 text-[10px] font-semibold uppercase border ${
+                          p.active
+                            ? 'bg-[#edf7ed] border-[#7ab37a] text-[#1f5c1f]'
+                            : 'bg-[var(--bg-elevated)] border-[var(--border-soft)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {p.active ? 'Đang bán' : 'Đang ẩn'}
+                      </button>
+                    </td>
+                    <td className="p-3 text-right space-x-2">
+                      <Link href={`/product?id=${p.id}`} className="text-[11px] underline text-[var(--text-secondary)]">
+                        Xem
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p.id, p.name)}
+                        className="text-[11px] text-[#9e3333] hover:underline"
+                      >
+                        Xóa
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: ORDERS */}
+      {tab === 'orders' && (
+        <div className="space-y-4">
+          {orders.map((o) => (
+            <div key={o.id} className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
+                <div>
+                  <span className="font-semibold text-sm">Đơn #{o.id}</span>
+                  <span className="text-xs text-[var(--text-secondary)] ml-3">
+                    {new Date(o.createdAt).toLocaleString('vi-VN')} · {o.paymentMethod}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-xl font-semibold tabular-nums">{formatVND(o.total)}</span>
+                  <select
+                    value={o.status}
+                    onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value as OrderStatus)}
+                    className="px-3 py-1.5 text-xs bg-[var(--bg-page)] border border-[var(--accent-warm)] font-semibold"
+                  >
+                    {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((st) => (
+                      <option key={st} value={st}>{ORDER_STATUS_LABELS[st]}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="space-y-1">
+                  <div><strong>Khách hàng:</strong> {o.customerName}, {o.phone}</div>
+                  <div><strong>Địa chỉ:</strong> {o.address}</div>
+                  {o.giftNote && <div><strong>Ghi thiệp:</strong> &ldquo;{o.giftNote}&rdquo;</div>}
+                </div>
+                <div className="space-y-1">
+                  {o.items.map((it, idx) => (
+                    <div key={`${it.id}-${idx}`} className="flex justify-between">
+                      <span>
+                        {it.name} ({it.material}, {it.size}
+                        {it.engraving ? `, Khắc "${it.engraving}"` : ''}
+                        {it.charmNames?.length ? `, +${it.charmNames.join(', ')}` : ''}) ×{it.qty}
+                      </span>
+                      <span className="tabular-nums">{formatVND(it.price * it.qty)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB 4: FEEDBACK & AI CHAT ESCALATIONS */}
+      {tab === 'feedback' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'all', label: 'Tất cả' },
+              { id: 'chat_escalation', label: 'Yêu cầu từ Chatbox AI' },
+              { id: 'review', label: 'Đánh giá sản phẩm' }
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFbFilter(f.id as typeof fbFilter)}
+                className={`px-3 py-1.5 text-xs border ${
+                  fbFilter === f.id
+                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    : 'bg-[var(--bg-card)] border-[var(--border-soft)]'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {filteredFeedbacks.map((fb) => (
+            <div key={fb.id} className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-sm">{fb.customerName}</span>
+                  {fb.contact && <span className="text-[var(--text-secondary)]">({fb.contact})</span>}
+                  <span className="px-2 py-0.5 text-[10px] uppercase bg-[var(--bg-elevated)] border border-[var(--border-soft)]">
+                    {fb.type === 'chat_escalation' ? `AI → ${fb.channel.toUpperCase()}` : `${fb.rating || 5}★ · ${fb.productName || 'Sản phẩm'}`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 text-[10px] rounded-[2px] bg-[var(--bg-elevated)] text-[var(--accent-muted)] font-semibold">
+                    Trạng thái:{' '}
+                    {fb.status === 'open'
+                      ? 'Chờ xử lý'
+                      : fb.status === 'replied'
+                        ? 'Đã phản hồi'
+                        : fb.status === 'hidden'
+                          ? 'Đang ẩn'
+                          : 'Đã xong'}
+                  </span>
+                  {fb.status !== 'hidden' && (
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateFeedback(fb.id, { status: fb.status === 'resolved' ? 'open' : 'resolved' })}
+                      className="px-2.5 py-1 border border-[var(--border-soft)] bg-[var(--bg-page)] hover:border-[var(--accent-warm)] font-medium"
+                    >
+                      {fb.status === 'resolved' ? 'Mở lại' : 'Đánh dấu xong'}
+                    </button>
+                  )}
+                  {fb.type === 'review' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleUpdateFeedback(fb.id, {
+                          status: fb.status === 'hidden' ? (fb.adminReply ? 'replied' : 'open') : 'hidden'
+                        })
+                      }
+                      className="px-2.5 py-1 border border-[var(--border-soft)] bg-[var(--bg-page)] hover:border-[var(--accent-warm)]"
+                    >
+                      {fb.status === 'hidden' ? 'Hiện lại' : 'Ẩn review'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteFeedback(fb.id)}
+                    className="px-2.5 py-1 border border-[var(--border-soft)] text-[#9e3333]"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-[var(--text-primary)] leading-relaxed">{fb.message}</p>
+
+              {fb.adminReply && (
+                <div className="p-3 bg-[var(--bg-elevated)] border-l-2 border-[var(--accent-warm)]">
+                  <strong>Phản hồi ASTRIX:</strong> {fb.adminReply}
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={replyDrafts[fb.id] ?? ''}
+                  onChange={(e) => setReplyDrafts({ ...replyDrafts, [fb.id]: e.target.value })}
+                  placeholder="Nhập câu trả lời của Admin..."
+                  className="flex-1 px-3 py-1.5 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const txt = (replyDrafts[fb.id] || '').trim();
+                    if (!txt) return;
+                    const ok = await handleUpdateFeedback(fb.id, { adminReply: txt, status: 'replied' });
+                    if (ok) {
+                      setReplyDrafts({ ...replyDrafts, [fb.id]: '' });
+                    }
+                  }}
+                  className="btn-solid px-4 py-1.5 text-xs"
+                >
+                  Gửi trả lời
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* TAB CUSTOMERS & CSV EXPORT */}
+      {tab === 'customers' && (() => {
+        const customerMap = new Map<string, { name: string; phone: string; email: string; address: string; orderCount: number; totalSpent: number; items: string[] }>();
+        for (const o of orders) {
+          const key = o.phone.replace(/\s+/g, '') || o.customerName;
+          const prev = customerMap.get(key) || {
+            name: o.customerName,
+            phone: o.phone,
+            email: o.email || '',
+            address: o.address,
+            orderCount: 0,
+            totalSpent: 0,
+            items: []
+          };
+          if (o.status !== 'cancelled') {
+            prev.orderCount += 1;
+            prev.totalSpent += o.total;
+            for (const it of o.items) {
+              prev.items.push(`${it.name} (x${it.qty})`);
+            }
+          }
+          customerMap.set(key, prev);
+        }
+        const customers = Array.from(customerMap.values());
+
+        const exportCsv = (filename: string, headers: string[], rows: (string | number)[][]) => {
+          const escapeCell = (val: string | number) => {
+            const raw = String(val);
+            const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+            return `"${safe.replace(/"/g, '""')}"`;
+          };
+          const csv = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join('\n');
+          const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-[var(--text-secondary)]">
+                Tổng hợp khách hàng theo số điện thoại. Xuất file CSV (UTF-8) để nhập thẳng vào Google Sheets hoặc Excel.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsv(
+                      `astrix-khach-hang-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ['Khách hàng', 'SĐT', 'Email', 'Địa chỉ', 'Số đơn', 'Tổng chi tiêu (VND)', 'Sản phẩm đã mua'],
+                      customers.map((c) => [c.name, c.phone, c.email, c.address, c.orderCount, c.totalSpent, c.items.join('; ')])
+                    )
+                  }
+                  className="btn-solid px-4 py-2 text-xs"
+                >
+                  Xuất CSV Khách hàng (Google Sheets)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsv(
+                      `astrix-don-hang-${new Date().toISOString().slice(0, 10)}.csv`,
+                      ['Mã đơn', 'Ngày đặt', 'Khách hàng', 'SĐT', 'Địa chỉ', 'Thanh toán', 'Tổng tiền (VND)', 'Trạng thái', 'Chi tiết món'],
+                      orders.map((o) => [
+                        o.id,
+                        new Date(o.createdAt).toLocaleString('vi-VN'),
+                        o.customerName,
+                        o.phone,
+                        o.address,
+                        o.paymentMethod,
+                        o.total,
+                        ORDER_STATUS_LABELS[o.status],
+                        o.items.map((i) => `${i.name} x${i.qty}`).join('; ')
+                      ])
+                    )
+                  }
+                  className="btn-outline px-4 py-2 text-xs"
+                >
+                  Xuất CSV Đơn hàng
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
+                  <tr>
+                    <th className="p-3">Khách hàng</th>
+                    <th className="p-3">Liên hệ</th>
+                    <th className="p-3">Số đơn</th>
+                    <th className="p-3">Tổng chi tiêu</th>
+                    <th className="p-3">Sản phẩm đã mua</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-soft)]">
+                  {customers.map((c, idx) => (
+                    <tr key={`${c.phone}-${idx}`}>
+                      <td className="p-3 font-semibold">{c.name}</td>
+                      <td className="p-3 text-[var(--text-secondary)]">
+                        <div>{c.phone}</div>
+                        {c.email && <div className="text-[11px]">{c.email}</div>}
+                      </td>
+                      <td className="p-3 tabular-nums">{c.orderCount}</td>
+                      <td className="p-3 price-text">{formatVND(c.totalSpent)}</td>
+                      <td className="p-3 text-[11px] text-[var(--text-secondary)] max-w-xs truncate">{c.items.join(', ')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* TAB VOUCHERS */}
+      {tab === 'vouchers' && (
+        <div className="space-y-6">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (newVoucher.scope === 'product' && newVoucher.targetProductIds.length === 0) {
+                flashNotice('Vui lòng chọn ít nhất 1 sản phẩm áp dụng mã giảm giá.');
+                return;
+              }
+              try {
+                const res = await fetch('/api/vouchers', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'create', ...newVoucher })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                  setVouchers(data.vouchers);
+                  setNewVoucher({
+                    code: '',
+                    scope: 'all',
+                    targetCategory: 'rings',
+                    targetProductIds: [],
+                    type: 'percent',
+                    value: 10,
+                    minOrder: 300000,
+                    note: ''
+                  });
+                  flashNotice('Đã lưu mã voucher.');
+                } else {
+                  flashNotice(data.message || 'Không thể lưu voucher.');
+                }
+              } catch {
+                flashNotice('Lỗi kết nối khi lưu voucher.');
+              }
+            }}
+            className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-4 text-xs"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+              <div>
+                <label className="block font-semibold mb-1">Mã Voucher *</label>
+                <input
+                  required
+                  value={newVoucher.code}
+                  onChange={(e) => setNewVoucher({ ...newVoucher, code: e.target.value.toUpperCase() })}
+                  placeholder="VD: NOELRING20"
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)] uppercase"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Phạm vi áp dụng</label>
+                <select
+                  value={newVoucher.scope}
+                  onChange={(e) => setNewVoucher({ ...newVoucher, scope: e.target.value as VoucherScope })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                >
+                  <option value="all">Toàn cửa hàng</option>
+                  <option value="category">Theo danh mục (VD: Nhẫn)</option>
+                  <option value="product">Theo sản phẩm cụ thể</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Loại giảm</label>
+                <select
+                  value={newVoucher.type}
+                  onChange={(e) => setNewVoucher({ ...newVoucher, type: e.target.value as 'percent' | 'fixed' })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                >
+                  <option value="percent">Theo %</option>
+                  <option value="fixed">Số tiền cố định (VNĐ)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Giá trị ({newVoucher.type === 'percent' ? '%' : 'đ'})</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={newVoucher.type === 'percent' ? 100 : undefined}
+                  value={newVoucher.value}
+                  onChange={(e) => setNewVoucher({ ...newVoucher, value: Number(e.target.value) })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Đơn tối thiểu (VNĐ)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step={50000}
+                  value={newVoucher.minOrder}
+                  onChange={(e) => setNewVoucher({ ...newVoucher, minOrder: Number(e.target.value) })}
+                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                />
+              </div>
+              <button type="submit" className="btn-solid px-4 py-2 text-xs">
+                + Lưu Voucher
+              </button>
+            </div>
+
+            {newVoucher.scope === 'category' && (
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border-soft)]">
+                <span className="font-semibold">Chọn danh mục được giảm:</span>
+                {[
+                  { id: 'necklaces', label: 'Vòng cổ' },
+                  { id: 'bracelets', label: 'Vòng tay' },
+                  { id: 'rings', label: 'Nhẫn' },
+                  { id: 'earrings', label: 'Khuyên tai' }
+                ].map((cat) => (
+                  <label key={cat.id} className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="voucher-cat"
+                      checked={newVoucher.targetCategory === cat.id}
+                      onChange={() => setNewVoucher({ ...newVoucher, targetCategory: cat.id as CategoryId })}
+                    />
+                    <span>{cat.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {newVoucher.scope === 'product' && (
+              <div className="pt-2 border-t border-[var(--border-soft)] space-y-2">
+                <div className="font-semibold">Chọn các sản phẩm được áp dụng mã này:</div>
+                <div className="flex flex-wrap gap-2">
+                  {products.map((p) => {
+                    const checked = newVoucher.targetProductIds.includes(p.id);
+                    return (
+                      <label
+                        key={p.id}
+                        className={`px-2.5 py-1 border cursor-pointer text-[11px] ${
+                          checked ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]' : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={checked}
+                          onChange={() => {
+                            const next = checked
+                              ? newVoucher.targetProductIds.filter((id) => id !== p.id)
+                              : [...newVoucher.targetProductIds, p.id];
+                            setNewVoucher({ ...newVoucher, targetProductIds: next });
+                          }}
+                        />
+                        {p.name}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </form>
+
+          <div className="overflow-x-auto bg-[var(--bg-card)] border border-[var(--border-soft)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th className="p-3">Mã</th>
+                  <th className="p-3">Phạm vi áp dụng</th>
+                  <th className="p-3">Mức giảm</th>
+                  <th className="p-3">Đơn tối thiểu</th>
+                  <th className="p-3">Trạng thái</th>
+                  <th className="p-3 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-soft)]">
+                {vouchers.map((v) => {
+                  const catNames: Record<string, string> = {
+                    necklaces: 'Vòng cổ',
+                    bracelets: 'Vòng tay',
+                    rings: 'Nhẫn',
+                    earrings: 'Khuyên tai'
+                  };
+                  const scopeLabel =
+                    v.scope === 'category'
+                      ? `Danh mục: ${catNames[v.targetCategory || ''] || v.targetCategory}`
+                      : v.scope === 'product'
+                        ? `${v.targetProductIds?.length || 0} sản phẩm chỉ định`
+                        : 'Toàn cửa hàng';
+                  return (
+                    <tr key={v.code}>
+                      <td className="p-3 font-bold">{v.code}</td>
+                      <td className="p-3 text-[11px] text-[var(--text-secondary)]">{scopeLabel}</td>
+                      <td className="p-3">{v.type === 'percent' ? `${v.value}%` : formatVND(v.value)}</td>
+                      <td className="p-3">{formatVND(v.minOrder)}</td>
+                      <td className="p-3">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await fetch('/api/vouchers', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ action: 'toggle', code: v.code })
+                            });
+                            const data = await res.json();
+                            if (data.ok) setVouchers(data.vouchers);
+                            else flashNotice(data.message || 'Không thể đổi trạng thái mã.');
+                          }}
+                          className={`px-2 py-1 border text-[11px] font-semibold ${
+                            v.active ? 'bg-[var(--bg-elevated)] border-[var(--accent-warm)]' : 'opacity-50 border-[var(--border-soft)]'
+                          }`}
+                        >
+                          {v.active ? 'Đang bật' : 'Đã tắt'}
+                        </button>
+                      </td>
+                      <td className="p-3 text-right">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`Xóa mã voucher "${v.code}"?`)) return;
+                            const res = await fetch('/api/vouchers', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ action: 'delete', code: v.code })
+                            });
+                            const data = await res.json();
+                            if (data.ok) {
+                              setVouchers(data.vouchers);
+                              flashNotice(`Đã xóa mã ${v.code}`);
+                            } else {
+                              flashNotice(data.message || 'Không thể xóa mã.');
+                            }
+                          }}
+                          className="text-red-700 underline text-[11px]"
+                        >
+                          Xóa
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: STORE SETTINGS */}
+      {tab === 'settings' && settings && (
+        <form onSubmit={handleSaveSettings} className="max-w-2xl p-6 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-4 text-xs">
+          <div className="space-y-1">
+            <label className="font-semibold uppercase tracking-wider">Banner khuyến mãi theo dịp (Hiển thị trên đầu trang)</label>
+            <input
+              type="text"
+              value={settings.promoBanner}
+              onChange={(e) => setSettings({ ...settings, promoBanner: e.target.value })}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="font-semibold uppercase tracking-wider">Link Zalo hỗ trợ</label>
+              <input
+                type="url"
+                value={settings.zaloUrl}
+                onChange={(e) => setSettings({ ...settings, zaloUrl: e.target.value })}
+                className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-semibold uppercase tracking-wider">Link Messenger hỗ trợ</label>
+              <input
+                type="url"
+                value={settings.messengerUrl}
+                onChange={(e) => setSettings({ ...settings, messengerUrl: e.target.value })}
+                className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-semibold uppercase tracking-wider">Hotline</label>
+              <input
+                type="text"
+                value={settings.hotline}
+                onChange={(e) => setSettings({ ...settings, hotline: e.target.value })}
+                className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="font-semibold uppercase tracking-wider">Email CSKH</label>
+              <input
+                type="email"
+                value={settings.storeEmail}
+                onChange={(e) => setSettings({ ...settings, storeEmail: e.target.value })}
+                className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+            </div>
+          </div>
+          <button type="submit" className="btn-solid px-6 py-2.5 text-xs">Lưu cài đặt</button>
+        </form>
+      )}
+    </div>
+  );
+}

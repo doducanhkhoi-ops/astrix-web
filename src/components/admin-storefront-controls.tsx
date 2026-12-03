@@ -1,0 +1,350 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { AstrixProduct, CategoryId, formatVND } from '@/data/catalog';
+import { useStore } from '@/context/store-context';
+
+export interface AdminProductEditorModalProps {
+  open: boolean;
+  mode: 'create' | 'edit';
+  initialProduct?: AstrixProduct & { stock?: number; active?: boolean };
+  defaultCategory?: CategoryId;
+  onClose: () => void;
+  onSaved: (saved: AstrixProduct) => void;
+  onDeleted?: (id: string) => void;
+}
+
+export function AdminProductEditorModal({
+  open,
+  mode,
+  initialProduct,
+  defaultCategory = 'bracelets',
+  onClose,
+  onSaved,
+  onDeleted
+}: AdminProductEditorModalProps) {
+  const { showToast } = useStore();
+  const [saving, setSaving] = useState(false);
+  const [name, setName] = useState('');
+  const [category, setCategory] = useState<CategoryId>(defaultCategory);
+  const [price, setPrice] = useState(450000);
+  const [originalPrice, setOriginalPrice] = useState(0);
+  const [badge, setBadge] = useState('Mới');
+  const [stock, setStock] = useState(12);
+  const [image, setImage] = useState('/astrix-sample-images/products/1_main.jpg');
+  const [hoverImage, setHoverImage] = useState('/astrix-sample-images/products/1_hover.jpg');
+  const [shortDesc, setShortDesc] = useState('');
+  const [charmSupported, setCharmSupported] = useState(true);
+  const [active, setActive] = useState(true);
+
+  useEffect(() => {
+    if (!open) return;
+    if (mode === 'edit' && initialProduct) {
+      setName(initialProduct.name);
+      setCategory(initialProduct.category);
+      setPrice(initialProduct.price);
+      setOriginalPrice(initialProduct.originalPrice || 0);
+      setBadge(initialProduct.badge || 'Bạc 925');
+      setStock(initialProduct.stock ?? 10);
+      setImage(initialProduct.image);
+      setHoverImage(initialProduct.hoverImage || initialProduct.image);
+      setShortDesc(initialProduct.shortDesc || '');
+      setCharmSupported(initialProduct.charmSupported);
+      setActive(initialProduct.active ?? true);
+    } else {
+      setName('');
+      setCategory(defaultCategory);
+      setPrice(450000);
+      setOriginalPrice(0);
+      setBadge('Mới');
+      setStock(12);
+      setImage('/astrix-sample-images/products/1_main.jpg');
+      setHoverImage('/astrix-sample-images/products/1_hover.jpg');
+      setShortDesc('');
+      setCharmSupported(defaultCategory === 'necklaces' || defaultCategory === 'bracelets');
+      setActive(true);
+    }
+  }, [open, mode, initialProduct, defaultCategory]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const applyPercentSale = (pct: number) => {
+    const base = originalPrice > price ? originalPrice : price;
+    setOriginalPrice(base);
+    setPrice(Math.round((base * (100 - pct)) / 100 / 1000) * 1000);
+    setBadge(`-${pct}%`);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const url = mode === 'edit' && initialProduct ? `/api/products/${initialProduct.id}` : '/api/products';
+      const method = mode === 'edit' ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          category,
+          price,
+          originalPrice: originalPrice > price ? originalPrice : undefined,
+          clearOriginalPrice: mode === 'edit' && (!originalPrice || originalPrice <= price),
+          badge,
+          stock,
+          image,
+          hoverImage,
+          shortDesc,
+          charmSupported,
+          active
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok || !data.product) {
+        showToast(data?.message || 'Không thể lưu sản phẩm.');
+        return;
+      }
+      showToast(mode === 'edit' ? `Đã cập nhật "${data.product.name}"` : `Đã thêm "${data.product.name}"`);
+      onSaved(data.product);
+      onClose();
+    } catch {
+      showToast('Lỗi kết nối máy chủ.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!initialProduct) return;
+    if (!window.confirm(`Xóa "${initialProduct.name}" khỏi cửa hàng?`)) return;
+    const res = await fetch(`/api/products/${initialProduct.id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.ok) {
+      showToast(`Đã xóa "${initialProduct.name}"`);
+      onDeleted?.(initialProduct.id);
+      onClose();
+    } else {
+      showToast(data.message || 'Không thể xóa sản phẩm.');
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#171311]/70 p-4"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <form
+        onSubmit={handleSubmit}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[var(--bg-card)] border border-[var(--accent-warm)] p-5 space-y-4 text-xs shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">
+          <div>
+            <p className="eyebrow">Quản trị trực tiếp</p>
+            <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+              {mode === 'edit' ? `Sửa: ${initialProduct?.name}` : 'Thêm mặt hàng mới'}
+            </h2>
+          </div>
+          <button type="button" onClick={onClose} className="w-8 h-8 border border-[var(--border-soft)] text-base">
+            ×
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block font-semibold mb-1">Tên sản phẩm *</label>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="VD: Nhẫn Bạc Trăng Khuyết"
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Danh mục *</label>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as CategoryId)}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            >
+              <option value="necklaces">Vòng cổ</option>
+              <option value="bracelets">Vòng tay</option>
+              <option value="rings">Nhẫn</option>
+              <option value="earrings">Khuyên tai</option>
+              <option value="sets">Trang sức theo bộ</option>
+            </select>
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Giá bán hiện tại (VNĐ) *</label>
+            <input
+              type="number"
+              required
+              min={1000}
+              step={1000}
+              value={price}
+              onChange={(e) => setPrice(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)] tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Giá gốc (nếu đang giảm)</label>
+            <input
+              type="number"
+              min={0}
+              step={1000}
+              value={originalPrice}
+              onChange={(e) => setOriginalPrice(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)] tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-soft)]">
+          <span className="font-semibold">Giảm nhanh riêng món này:</span>
+          {[10, 15, 20, 30].map((pct) => (
+            <button
+              key={pct}
+              type="button"
+              onClick={() => applyPercentSale(pct)}
+              className="px-2 py-1 bg-[var(--bg-card)] border border-[var(--border-soft)] hover:border-[var(--accent-warm)] font-semibold"
+            >
+              -{pct}%
+            </button>
+          ))}
+          {originalPrice > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setPrice(originalPrice);
+                setOriginalPrice(0);
+                setBadge('Bạc 925');
+              }}
+              className="ml-auto underline text-[var(--text-secondary)]"
+            >
+              Bỏ giảm giá
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="block font-semibold mb-1">Nhãn (Badge)</label>
+            <input
+              value={badge}
+              onChange={(e) => setBadge(e.target.value)}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Tồn kho</label>
+            <input
+              type="number"
+              min={0}
+              value={stock}
+              onChange={(e) => setStock(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div className="flex items-end gap-3 pb-1">
+            <label className="inline-flex items-center gap-1.5">
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+              Đang bán
+            </label>
+            <label className="inline-flex items-center gap-1.5">
+              <input type="checkbox" checked={charmSupported} onChange={(e) => setCharmSupported(e.target.checked)} />
+              Phối charm
+            </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block font-semibold mb-1">Ảnh chính</label>
+            <input
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Ảnh khi đeo (Hover)</label>
+            <input
+              value={hoverImage}
+              onChange={(e) => setHoverImage(e.target.value)}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block font-semibold mb-1">Mô tả ngắn</label>
+          <textarea
+            rows={2}
+            value={shortDesc}
+            onChange={(e) => setShortDesc(e.target.value)}
+            className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+          />
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-[var(--border-soft)]">
+          {mode === 'edit' && initialProduct ? (
+            <button type="button" onClick={handleDelete} className="text-[#9e2a2b] font-semibold underline">
+              Xóa sản phẩm này
+            </button>
+          ) : (
+            <span className="text-[var(--text-secondary)]">Giá tạm tính: {formatVND(price)}</span>
+          )}
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose} className="btn-outline px-4 py-2 text-xs">
+              Hủy
+            </button>
+            <button type="submit" disabled={saving} className="btn-solid px-5 py-2 text-xs">
+              {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function AdminStorefrontBar() {
+  const pathname = usePathname();
+  const { isAdmin, adminModeActive, setAdminModeActive } = useStore();
+
+  if (!isAdmin || pathname.startsWith('/admin')) return null;
+
+  return (
+    <div className="fixed bottom-4 left-4 z-40 flex flex-wrap items-center gap-2 px-3 py-2 bg-[#1f1b18]/95 text-[#f7f3eb] border border-[#52453b] shadow-xl text-xs backdrop-blur-sm">
+      <span className="text-[10px] font-bold uppercase tracking-widest text-[#e2d1bc]">Admin</span>
+      <button
+        type="button"
+        onClick={() => setAdminModeActive(!adminModeActive)}
+        className={`px-2.5 py-1 text-[11px] font-semibold border transition-colors ${
+          adminModeActive
+            ? 'bg-[#f7f3eb] text-[#1f1b18] border-[#f7f3eb]'
+            : 'border-[#6e5d51] text-[#f7f3eb] hover:border-[#f7f3eb]'
+        }`}
+      >
+        {adminModeActive ? 'Đang bật Sửa trực tiếp' : 'Bật Sửa trực tiếp'}
+      </button>
+      <Link href="/admin" className="px-2.5 py-1 border border-[#6e5d51] text-[11px] hover:border-[#f7f3eb]">
+        Quản trị tổng →
+      </Link>
+    </div>
+  );
+}

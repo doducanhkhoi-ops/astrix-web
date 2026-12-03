@@ -1,0 +1,651 @@
+{
+  "products": [
+    {
+      "id": "day-chuyen-mistflower",
+      "sku": "AST-NC-001",
+      "name": "Dây chuyền Mistflower",
+      "category": "necklaces",
+      "categoryLabel": "Vòng cổ",
+      "price": 580000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/1_main.jpg",
+      "hoverImage": "/astrix-sample-images/products/1_hover.jpg",
+      "sizes": [
+        "40cm",
+        "42cm",
+        "45cm"
+      ],
+      "defaultSize": "42cm",
+      "charmSupported": true,
+      "badge": "Bán chạy",
+      "shortDesc": "Dây chuyền bạc 925 dáng mảnh ôm nhẹ xương quai xanh, điểm mặt đá tự nhiên tinh giản.",
+      "craftNote": "Chế tác thủ công 3-5 ngày từ bạc 925. Có thể gắn thêm đá tự nhiên hoặc charm bạc.",
+      "stock": 17,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 42,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "vong-da-pastel",
+      "sku": "AST-BR-002",
+      "name": "Vòng tay đá Pastel",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay đá",
+      "price": 420000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/2_main.jpg",
+      "hoverImage": "/astrix-sample-images/products/2_hover.jpg",
+      "sizes": [
+        "14cm",
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "Vòng tay đá",
+      "shortDesc": "Vòng tay đá tự nhiên sắc pastel dịu nhẹ phối khóa bạc 925, xâu thủ công tỉ mỉ.",
+      "craftNote": "Size 17cm cộng phụ thu +30.000đ tiền hạt đá tự nhiên. Có thể phối thêm charm.",
+      "stock": 12,
+      "active": true,
+      "rating": 5,
+      "reviewCount": 36,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "nhan-core",
+      "sku": "AST-RG-003",
+      "name": "Nhẫn Core Đá Tự Nhiên",
+      "category": "rings",
+      "categoryLabel": "Nhẫn",
+      "price": 390000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/3_main.jpg",
+      "hoverImage": "/astrix-sample-images/products/3_hover.jpg",
+      "sizes": [
+        "Size 15mm",
+        "Size 16mm",
+        "Size 17mm",
+        "Size 18mm"
+      ],
+      "defaultSize": "Size 16mm",
+      "charmSupported": false,
+      "badge": "4 màu đá",
+      "shortDesc": "Nhẫn bạc 925 bản mảnh đính đá tự nhiên 4 sắc màu (Diopside, Citrine, Garnet, Aquamarine), bo tròn êm tay.",
+      "craftNote": "Chọn 1 trong 4 loại đá tự nhiên. Hỗ trợ khắc tối đa 8 ký tự mặt trong lòng nhẫn miễn phí.",
+      "stock": 9,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 24,
+      "stoneVariants": [
+        {
+          "id": "diopside",
+          "name": "Diopside (Xanh lá)",
+          "shortName": "Diopside",
+          "colorHex": "#1f7a4c",
+          "image": "/astrix-sample-images/products/ring-diopside.jpg"
+        },
+        {
+          "id": "citrine",
+          "name": "Citrine (Vàng)",
+          "shortName": "Citrine",
+          "colorHex": "#e5a922",
+          "image": "/astrix-sample-images/products/ring-citrine.jpg"
+        },
+        {
+          "id": "garnet",
+          "name": "Garnet (Đỏ)",
+          "shortName": "Garnet",
+          "colorHex": "#9e1f2d",
+          "image": "/astrix-sample-images/products/ring-garnet.jpg"
+        },
+        {
+          "id": "aquamarine",
+          "name": "Aquamarine (Xanh nước biển)",
+          "shortName": "Aquamarine",
+          "colorHex": "#43a8bd",
+          "image": "/astrix-sample-images/products/ring-aquamarine.jpg"
+        }
+      ],
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "khuyen-tai-mint-ruby",
+      "sku": "AST-ER-004",
+      "name": "Khuyên tai Mint Ruby",
+      "category": "earrings",
+      "categoryLabel": "Khuyên tai",
+      "price": 450000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/4_main.jpg",
+      "hoverImage": "/astrix-sample-images/products/4_hover.jpg",
+      "sizes": [
+        "Bán lẻ 1 chiếc",
+        "Cặp 2 chiếc"
+      ],
+      "defaultSize": "Bán lẻ 1 chiếc",
+      "charmSupported": false,
+      "badge": "Mới",
+      "shortDesc": "Khuyên tai bạc 925 đính đá ánh xanh bạc hà và hồng ruby dịu mắt, nhẹ tai khi đeo cả ngày.",
+      "craftNote": "Chọn bán lẻ 1 chiếc (450.000đ) để phối bất đối xứng hoặc Cặp 2 chiếc (+450.000đ).",
+      "stock": 15,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 29,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "lac-ethereal",
+      "sku": "AST-BR-005",
+      "name": "Vòng tay bạc Ethereal",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay bạc",
+      "price": 520000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/5_main.jpg",
+      "hoverImage": "/astrix-sample-images/products/5_hover.jpg",
+      "sizes": [
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "Vòng tay bạc",
+      "shortDesc": "Vòng tay bạc 925 thân trơn thanh mảnh, dễ đeo đơn hoặc gắn thêm charm theo sở thích.",
+      "craftNote": "Chế tác thủ công từ bạc 925 chuẩn tuổi. Hỗ trợ gắn thêm đá tự nhiên và charm bạc.",
+      "stock": 7,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 18,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "vong-tay-poppy",
+      "sku": "AST-BR-POPPY",
+      "name": "Vòng Poppy",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay bạc",
+      "price": 616000,
+      "originalPrice": 770000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/poppy.jpg",
+      "hoverImage": "/astrix-sample-images/products/2_hover.jpg",
+      "sizes": [
+        "14cm",
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "-20%",
+      "shortDesc": "Vòng tay bạc 925 thân xoắn chế tác thủ công, phối Thạch Anh Hồng, đá xanh tự nhiên cùng charm bướm và nụ hoa bạc.",
+      "craftNote": "Chế tác thủ công 3-5 ngày từ bạc 925 và đá tự nhiên. Size 17cm phụ thu +30.000đ.",
+      "stock": 10,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 12,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "vong-tay-misty",
+      "sku": "AST-BR-MISTY",
+      "name": "Vòng Misty",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay bạc",
+      "price": 632000,
+      "originalPrice": 790000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/misty.jpg",
+      "hoverImage": "/astrix-sample-images/products/misty_hover.jpg",
+      "sizes": [
+        "14cm",
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "-20%",
+      "shortDesc": "Vòng tay bạc 925 thân xoắn chế tác thủ công, phối Thạch Anh Tím, đá xanh khói, Thạch Anh Hồng và charm lá rẻ quạt bạc.",
+      "craftNote": "Chế tác thủ công 3-5 ngày từ bạc 925 và đá tự nhiên. Size 17cm phụ thu +30.000đ.",
+      "stock": 10,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 12,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "vong-tay-breeze",
+      "sku": "AST-BR-BREEZE",
+      "name": "Vòng Breeze",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay bạc",
+      "price": 632000,
+      "originalPrice": 790000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/breeze.jpg",
+      "hoverImage": "/astrix-sample-images/products/breeze_hover.jpg",
+      "sizes": [
+        "14cm",
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "Hot",
+      "shortDesc": "Vòng tay bạc 925 thân xoắn chế tác thủ công, phối đá Aquamarine xanh dịu, Thạch Anh Hồng, Thạch Anh Vàng và charm lá rẻ quạt bạc.",
+      "craftNote": "Chế tác thủ công 3-5 ngày từ bạc 925 và đá tự nhiên. Size 17cm phụ thu +30.000đ.",
+      "stock": 10,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 12,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "vong-tay-mellow",
+      "sku": "AST-BR-MELLOW",
+      "name": "Vòng Mellow",
+      "category": "bracelets",
+      "categoryLabel": "Vòng tay bạc",
+      "price": 668000,
+      "originalPrice": 835000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/mellow.jpg",
+      "hoverImage": "/astrix-sample-images/products/mellow_hover.jpg",
+      "sizes": [
+        "14cm",
+        "15cm",
+        "16cm",
+        "17cm"
+      ],
+      "defaultSize": "15cm",
+      "charmSupported": true,
+      "badge": "-20%",
+      "shortDesc": "Mẫu bạc 925 phối sắc Aquamarine, Thạch Anh Hồng và Thạch Anh Dâu Tây cùng charm hoa nhỏ tinh tế.",
+      "craftNote": "Chế tác thủ công 3-5 ngày từ bạc 925 và đá tự nhiên. Size 17cm phụ thu +30.000đ.",
+      "stock": 10,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 12,
+      "updatedAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "bo-amethyst-halfmoon-misty",
+      "sku": "AST-SET-001",
+      "name": "Bộ Amethyst Half-Moon & Misty",
+      "category": "sets",
+      "categoryLabel": "Trang sức theo bộ",
+      "price": 1090000,
+      "originalPrice": 1220000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/set-amethyst-misty.jpg",
+      "hoverImage": "/astrix-sample-images/products/misty_hover.jpg",
+      "sizes": [
+        "Nhẫn 15mm · Vòng 15cm",
+        "Nhẫn 16mm · Vòng 15cm",
+        "Nhẫn 16mm · Vòng 16cm",
+        "Nhẫn 17mm · Vòng 16cm"
+      ],
+      "defaultSize": "Nhẫn 16mm · Vòng 15cm",
+      "charmSupported": false,
+      "badge": "Độc quyền",
+      "giftOccasion": "Sinh nhật & Kỷ niệm",
+      "shortDesc": "Bộ đôi đồng điệu sắc tím Thạch Anh từ bạc 925, gồm Nhẫn Amethyst Half-Moon thiết kế riêng và Vòng Misty.",
+      "craftNote": "Đóng hộp quà ASTRIX cao cấp kèm thiệp viết tay. Không áp dụng tùy biến trên Studio 3D.",
+      "setItems": [
+        {
+          "name": "Nhẫn Amethyst Half-Moon Bạc 925",
+          "role": "Nhẫn đính đá tím viền đá trắng nửa vầng trăng",
+          "exclusive": true
+        },
+        {
+          "name": "Vòng Misty Bạc 925",
+          "role": "Vòng tay bạc xoắn phối Thạch Anh Tím và đá khói",
+          "exclusive": false
+        }
+      ],
+      "stock": 8,
+      "active": true,
+      "rating": 5,
+      "reviewCount": 14,
+      "updatedAt": "2026-12-02T20:30:00.000Z"
+    },
+    {
+      "id": "bo-aquamarine-minimal",
+      "sku": "AST-SET-002",
+      "name": "Bộ Aquamarine Minimal",
+      "category": "sets",
+      "categoryLabel": "Trang sức theo bộ",
+      "price": 950000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/set-aquamarine-minimal.jpg",
+      "hoverImage": "/astrix-sample-images/products/set-aquamarine-minimal.jpg",
+      "sizes": [
+        "Dây 42cm · Nhẫn 15mm",
+        "Dây 42cm · Nhẫn 16mm",
+        "Dây 42cm · Nhẫn 17mm",
+        "Dây 45cm · Nhẫn 17mm"
+      ],
+      "defaultSize": "Dây 42cm · Nhẫn 16mm",
+      "charmSupported": false,
+      "badge": "Độc quyền",
+      "giftOccasion": "Tặng người thương",
+      "shortDesc": "Cặp dây chuyền và nhẫn bạc 925 đính đá Aquamarine dáng oval cabochon thanh mảnh, giữ trọn sắc xanh biển dịu.",
+      "craftNote": "Phiên bản giới hạn chỉ mở bán nguyên bộ kèm hộp quà lụa và thiệp viết tay miễn phí.",
+      "setItems": [
+        {
+          "name": "Dây chuyền Aquamarine Oval Bạc 925",
+          "role": "Mặt đá oval bọc viền bạc trơn tinh giản",
+          "exclusive": true
+        },
+        {
+          "name": "Nhẫn Aquamarine Oval Bạc 925",
+          "role": "Nhẫn bản mảnh đồng bộ mặt đá Aquamarine",
+          "exclusive": true
+        }
+      ],
+      "stock": 6,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 11,
+      "updatedAt": "2026-12-02T20:30:00.000Z"
+    },
+    {
+      "id": "bo-xa-cu-vuong-co-dien",
+      "sku": "AST-SET-003",
+      "name": "Bộ Xà Cừ Vuông Cổ Điển",
+      "category": "sets",
+      "categoryLabel": "Trang sức theo bộ",
+      "price": 920000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/set-mother-of-pearl.jpg",
+      "hoverImage": "/astrix-sample-images/products/set-mother-of-pearl.jpg",
+      "sizes": [
+        "Dây 42cm · Bông tai cặp",
+        "Dây 45cm · Bông tai cặp"
+      ],
+      "defaultSize": "Dây 42cm · Bông tai cặp",
+      "charmSupported": false,
+      "badge": "Độc quyền",
+      "giftOccasion": "Quà thanh lịch & Công sở",
+      "shortDesc": "Bộ dây chuyền và bông tai nụ khảm xà cừ trắng bo tròn viền bạc 925, dễ phối cùng trang phục tối giản.",
+      "craftNote": "Cặp thiết kế độc quyền chỉ bán theo bộ. Giao kèm hộp quà cứng và túi giấy ASTRIX.",
+      "setItems": [
+        {
+          "name": "Dây chuyền Xà Cừ Vuông Bạc 925",
+          "role": "Mặt xà cừ tự nhiên ánh ngũ sắc nhẹ",
+          "exclusive": true
+        },
+        {
+          "name": "Bông tai Xà Cừ Vuông Bạc 925",
+          "role": "Cặp khuyên nụ ôm tai đồng bộ mặt xà cừ",
+          "exclusive": true
+        }
+      ],
+      "stock": 9,
+      "active": true,
+      "rating": 5,
+      "reviewCount": 16,
+      "updatedAt": "2026-12-02T20:30:00.000Z"
+    },
+    {
+      "id": "bo-pastel-core-diopside",
+      "sku": "AST-SET-004",
+      "name": "Bộ Pastel & Core Diopside",
+      "category": "sets",
+      "categoryLabel": "Trang sức theo bộ",
+      "price": 780000,
+      "originalPrice": 810000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/set-pastel-diopside.jpg",
+      "hoverImage": "/astrix-sample-images/products/ring-diopside.jpg",
+      "sizes": [
+        "Vòng 14cm · Nhẫn 15mm",
+        "Vòng 15cm · Nhẫn 16mm",
+        "Vòng 16cm · Nhẫn 17mm"
+      ],
+      "defaultSize": "Vòng 15cm · Nhẫn 16mm",
+      "charmSupported": false,
+      "badge": "Tiết kiệm",
+      "giftOccasion": "Quà sinh nhật & Bạn thân",
+      "shortDesc": "Phối sẵn Vòng tay đá Pastel 8mm dịu mắt cùng Nhẫn Core bạc 925 đính đá Diopside xanh lá đồng điệu.",
+      "craftNote": "Tiết kiệm hơn khi mua theo bộ, kèm sẵn hộp quà và thiệp chúc mừng.",
+      "setItems": [
+        {
+          "name": "Vòng tay đá Pastel",
+          "role": "Vòng đá tự nhiên 8mm phối khóa bạc 925",
+          "exclusive": false
+        },
+        {
+          "name": "Nhẫn Core Đá Diopside",
+          "role": "Nhẫn bạc 925 đính đá Diopside xanh lá",
+          "exclusive": false
+        }
+      ],
+      "stock": 11,
+      "active": true,
+      "rating": 4.9,
+      "reviewCount": 9,
+      "updatedAt": "2026-12-02T22:37:00.000Z"
+    },
+    {
+      "id": "bo-mistflower-pink-ruby",
+      "sku": "AST-SET-005",
+      "name": "Bộ Mistflower & Pink Ruby",
+      "category": "sets",
+      "categoryLabel": "Trang sức theo bộ",
+      "price": 1390000,
+      "originalPrice": 1480000,
+      "material": "Bạc 925",
+      "dualMaterial": false,
+      "image": "/astrix-sample-images/products/set-mistflower-pink.jpg",
+      "hoverImage": "/astrix-sample-images/products/1_hover.jpg",
+      "sizes": [
+        "Dây 40cm · Khuyên 2 chiếc",
+        "Dây 42cm · Khuyên 2 chiếc",
+        "Dây 45cm · Khuyên 2 chiếc"
+      ],
+      "defaultSize": "Dây 42cm · Khuyên 2 chiếc",
+      "charmSupported": false,
+      "badge": "Bán chạy",
+      "giftOccasion": "Dịp lễ & Tốt nghiệp",
+      "shortDesc": "Kết hợp Dây chuyền Mistflower bán chạy cùng cặp Khuyên tai Pink Ruby bạc 925 đồng bộ sắc hồng dịu.",
+      "craftNote": "Bộ quà tặng hoàn chỉnh gồm dây chuyền, cặp 2 khuyên tai, hộp quà cứng và thiệp viết tay.",
+      "setItems": [
+        {
+          "name": "Dây chuyền Mistflower",
+          "role": "Dây chuyền bạc 925 mặt giọt nước đá hồng",
+          "exclusive": false
+        },
+        {
+          "name": "Khuyên tai Pink Ruby (Cặp 2 chiếc)",
+          "role": "Khuyên nụ bạc 925 đính đá hồng 3 nhánh đồng bộ",
+          "exclusive": true
+        }
+      ],
+      "stock": 7,
+      "active": true,
+      "rating": 5,
+      "reviewCount": 13,
+      "updatedAt": "2026-12-02T20:30:00.000Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "AST845761",
+      "createdAt": "2026-12-02T02:51:24.644Z",
+      "customerName": "Nguyen Test QA",
+      "phone": "0901234567",
+      "email": "",
+      "address": "123 Le Loi, Quan 1, TP.HCM",
+      "giftNote": "Goi qua sinh nhat - Chuc mung QA",
+      "paymentMethod": "COD",
+      "items": [
+        {
+          "id": "day-chuyen-mistflower",
+          "sku": "AST-NC-001",
+          "name": "Dây chuyền Mistflower",
+          "price": 580000,
+          "qty": 1,
+          "material": "Bạc 925",
+          "size": "42cm",
+          "charmNames": [],
+          "engraving": "",
+          "image": "/astrix-sample-images/products/1_main.jpg"
+        }
+      ],
+      "subtotal": 580000,
+      "discount": 58000,
+      "voucherCode": "ASTRIX10",
+      "shippingFee": 30000,
+      "total": 552000,
+      "status": "pending"
+    },
+    {
+      "id": "AST-261124-01",
+      "createdAt": "2026-11-29T14:14:03.706Z",
+      "customerName": "Nguyễn Minh Thư",
+      "phone": "0908 123 456",
+      "email": "minhthu@example.com",
+      "address": "142 Võ Văn Tần, Quận 3, TP.HCM",
+      "giftNote": "Chúc mừng sinh nhật tuổi 21 thật rực rỡ!",
+      "paymentMethod": "VietQR",
+      "items": [
+        {
+          "id": "day-chuyen-mistflower",
+          "sku": "AST-NC-001",
+          "name": "Dây chuyền Mistflower",
+          "price": 665000,
+          "qty": 1,
+          "material": "Bạc 925",
+          "size": "42cm",
+          "charmNames": [
+            "Charm Mặt Trăng Xà Cừ"
+          ],
+          "engraving": "THU",
+          "image": "/astrix-sample-images/products/1_main.jpg"
+        }
+      ],
+      "subtotal": 665000,
+      "shippingFee": 0,
+      "total": 665000,
+      "status": "crafting"
+    },
+    {
+      "id": "AST-261126-02",
+      "createdAt": "2026-12-01T08:14:03.706Z",
+      "customerName": "Trần Gia Hân",
+      "phone": "0933 889 210",
+      "email": "giahan@example.com",
+      "address": "28 Thảo Điền, TP. Thủ Đức, TP.HCM",
+      "paymentMethod": "COD",
+      "items": [
+        {
+          "id": "vong-da-pastel",
+          "sku": "AST-BR-002",
+          "name": "Vòng tay đá Pastel",
+          "price": 420000,
+          "qty": 1,
+          "material": "Bạc 925",
+          "size": "15cm",
+          "image": "/astrix-sample-images/products/2_main.jpg"
+        }
+      ],
+      "subtotal": 420000,
+      "shippingFee": 30000,
+      "total": 450000,
+      "status": "pending"
+    }
+  ],
+  "feedbacks": [
+    {
+      "id": "FB-001",
+      "type": "review",
+      "productId": "day-chuyen-mistflower",
+      "productName": "Dây chuyền Mistflower",
+      "customerName": "Lê Ngọc Anh",
+      "rating": 5,
+      "message": "Dây bạc 925 rất sáng, mặt đá thạch anh hồng trong và nhẹ cổ. Đóng hộp quà kèm thiệp viết tay rất chỉn chu.",
+      "channel": "web",
+      "status": "replied",
+      "adminReply": "ASTRIX cảm ơn Ngọc Anh đã yêu thích Mistflower! Đừng quên nhắn Studio khi cần hỗ trợ đánh sáng miễn phí trọn đời nhé.",
+      "createdAt": "2026-11-27T14:14:03.706Z"
+    },
+    {
+      "id": "FB-002",
+      "type": "review",
+      "productId": "vong-da-pastel",
+      "productName": "Vòng tay đá Pastel",
+      "customerName": "Phạm Bảo Trâm",
+      "rating": 5,
+      "message": "Xâu đúng size cổ tay 15cm đeo cực kỳ vừa vặn, phối thêm charm xà cừ nhìn ngoài đời còn đẹp hơn hình.",
+      "channel": "web",
+      "status": "open",
+      "createdAt": "2026-11-29T14:14:03.706Z"
+    },
+    {
+      "id": "FB-003",
+      "type": "chat_escalation",
+      "customerName": "Khách cần đặt quà doanh nghiệp",
+      "contact": "0912 445 778",
+      "message": "[AI chuyển tiếp] Khách muốn đặt 15 bộ quà vòng tay khắc tên riêng cho sự kiện cuối năm, cần báo giá chiết khấu.",
+      "channel": "zalo",
+      "status": "open",
+      "createdAt": "2026-12-01T11:14:03.706Z"
+    }
+  ],
+  "vouchers": [
+    {
+      "code": "ASTRIX10",
+      "scope": "all",
+      "type": "percent",
+      "value": 10,
+      "minOrder": 300000,
+      "active": true,
+      "note": "Giảm 10% toàn cửa hàng cho đơn từ 300.000đ"
+    },
+    {
+      "code": "NOELRING20",
+      "scope": "category",
+      "targetCategory": "rings",
+      "type": "percent",
+      "value": 20,
+      "minOrder": 0,
+      "active": true,
+      "note": "Giảm 20% riêng cho Nhẫn bạc 925 dịp lễ"
+    },
+    {
+      "code": "FREESHIP30",
+      "scope": "all",
+      "type": "fixed",
+      "value": 30000,
+      "minOrder": 250000,
+      "active": true,
+      "note": "Giảm 30.000đ phí vận chuyển"
+    }
+  ],
+  "settings": {
+    "zaloUrl": "https://zalo.me/0786398998",
+    "messengerUrl": "https://m.me/astrixjewelry.vn",
+    "promoBanner": "Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ · Xem bộ sưu tập",
+    "hotline": "0786 398 998",
+    "storeEmail": "care@astrix.vn"
+  }
+}
