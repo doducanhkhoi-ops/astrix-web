@@ -10,7 +10,7 @@ export function isPayOSConfigured(): boolean {
 
 export function getStoreBankInfo() {
   return {
-    bankId: process.env.STORE_BANK_ID?.trim() || 'VietinBank',
+    bankId: process.env.STORE_BANK_ID?.trim() || 'MB',
     accountNo: process.env.STORE_BANK_ACCOUNT_NO?.trim() || '0786398998',
     accountName: process.env.STORE_BANK_ACCOUNT_NAME?.trim() || 'DO DUC ANH KHOI'
   };

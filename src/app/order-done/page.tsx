@@ -154,7 +154,7 @@ function OrderDoneContent() {
                 </div>
               )}
               <div className={`${paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' ? 'sm:col-span-7' : 'sm:col-span-12'} space-y-1.5`}>
-                <div><strong>Ngân hàng:</strong> {paymentInfo?.bankInfo?.bankId || 'VietinBank'}</div>
+                <div><strong>Ngân hàng:</strong> {paymentInfo?.bankInfo?.bankId || 'MB'}</div>
                 <div>
                   <strong>Số tài khoản:</strong> {paymentInfo?.bankInfo?.accountNo || '0786398998'} ·{' '}
                   <strong>Chủ TK:</strong> {paymentInfo?.bankInfo?.accountName || 'DO DUC ANH KHOI'}
