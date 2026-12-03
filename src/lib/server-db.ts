@@ -262,7 +262,7 @@ function createInitialDb(): StoreDatabase {
     settings: {
       zaloUrl: process.env.NEXT_PUBLIC_ZALO_URL || 'https://zalo.me/0786398998',
       messengerUrl: process.env.NEXT_PUBLIC_MESSENGER_URL || 'https://m.me/astrixjewelry.vn',
-      promoBanner: 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ · Xem bộ sưu tập',
+      promoBanner: 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ - Xem bộ sưu tập',
       hotline: '0786 398 998',
       storeEmail: 'care@astrix.vn'
     }

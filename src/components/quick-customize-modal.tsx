@@ -132,7 +132,7 @@ export function QuickCustomizeModal({ product, onClose }: QuickCustomizeModalPro
       >
         <div className="sticky top-0 z-10 px-5 py-3.5 bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="eyebrow">{product.categoryLabel} · {MATERIAL_SILVER}</p>
+            <p className="eyebrow">{product.categoryLabel} - {MATERIAL_SILVER}</p>
             <h2 className="font-display text-xl font-bold text-[var(--text-primary)] truncate">
               {product.name}
             </h2>

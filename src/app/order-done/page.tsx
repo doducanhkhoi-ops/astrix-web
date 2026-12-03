@@ -98,7 +98,7 @@ function OrderDoneContent() {
 
         {order && (
           <div className="text-left p-4 bg-[var(--bg-page)] border border-[var(--border-soft)] text-xs space-y-2">
-            <div><strong>Người nhận:</strong> {order.fullName} · {order.phone}</div>
+            <div><strong>Người nhận:</strong> {order.fullName} - {order.phone}</div>
             <div><strong>Địa chỉ:</strong> {order.address}</div>
             {order.note && (
               <div>

@@ -402,7 +402,7 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b border-[var(--border-soft)] pb-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <p className="eyebrow">Danh mục mới · 650.000đ - 1.500.000đ</p>
+                <p className="eyebrow">Danh mục mới - 650.000đ - 1.500.000đ</p>
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-[var(--accent-warm)] text-[#fffdf9]">
                   Quà tặng đồng bộ
                 </span>

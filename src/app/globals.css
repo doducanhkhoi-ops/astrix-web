@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-garet), var(--font-uni-neue), sans-serif;
+  --font-sans: var(--font-be-vietnam), var(--font-garet), var(--font-uni-neue), sans-serif;
   --font-display: var(--font-garet), var(--font-uni-neue), sans-serif;
 }
 
@@ -38,9 +38,12 @@ html {
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: var(--font-garet), var(--font-uni-neue), sans-serif;
-  font-weight: 500;
+  font-family: var(--font-be-vietnam), var(--font-garet), var(--font-uni-neue), sans-serif;
+  font-weight: 400;
   font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   line-height: 1.62;
   overflow-x: hidden;
 }

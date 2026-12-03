@@ -239,10 +239,10 @@ function OrdersContent() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
                   <div className="space-y-0.5">
                     <div className="text-xs text-[var(--text-secondary)]">
-                      Mã đơn: <strong className="text-[var(--text-primary)]">{order.orderCode}</strong> · Đặt lúc {order.createdAt}
+                      Mã đơn: <strong className="text-[var(--text-primary)]">{order.orderCode}</strong> - Đặt lúc {order.createdAt}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">
-                      Người nhận: {order.fullName} {order.phone ? `(${order.phone})` : ''} · {order.address}
+                      Người nhận: {order.fullName} {order.phone ? `(${order.phone})` : ''} - {order.address}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -302,9 +302,9 @@ function OrdersContent() {
                         <div>
                           <div className="font-semibold">{item.name} × {item.qty}</div>
                           <div className="text-[11px] text-[var(--text-secondary)]">
-                            {item.material} · {item.size}
-                            {item.charmNames?.length > 0 ? ` · Charm: ${item.charmNames.join(', ')}` : ''}
-                            {item.engraving ? ` · Khắc "${item.engraving}"` : ''}
+                            {item.material} - {item.size}
+                            {item.charmNames?.length > 0 ? ` - Charm: ${item.charmNames.join(', ')}` : ''}
+                            {item.engraving ? ` - Khắc "${item.engraving}"` : ''}
                           </div>
                         </div>
                       </div>
@@ -396,7 +396,7 @@ function OrdersContent() {
                         <div className="min-w-0 space-y-0.5">
                           <div className="font-semibold text-[var(--text-primary)]">{item.name} × {item.qty}</div>
                           <div className="text-[11px] text-[var(--text-secondary)]">
-                            {item.material} · {item.size}
+                            {item.material} - {item.size}
                           </div>
                           {item.charmNames?.length > 0 && (
                             <div className="text-[11px] text-[var(--text-secondary)]">Charm: {item.charmNames.join(', ')}</div>

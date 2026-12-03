@@ -483,7 +483,7 @@ function StudioContent() {
         <div className="lg:col-span-7 flex flex-col bg-[var(--bg-card)] border border-[var(--border-soft)] overflow-hidden lg:h-full">
           <div className="px-3.5 py-2 bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] flex items-center justify-between gap-2 shrink-0">
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)] truncate">
-              {currentBase.name} · {effectiveSizeLabel}
+              {currentBase.name} - {effectiveSizeLabel}
             </span>
 
             <div className="flex items-center gap-1.5 shrink-0">
@@ -527,7 +527,7 @@ function StudioContent() {
           >
             <div className="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#141312]/75 text-[#f7f3eb] text-[10px] sm:text-[11px] font-medium">
               {isBeadedStoneBracelet
-                ? `Vòng tay đá ${BEAD_DIAMETER_MM}mm · Chu vi ${beadMetrics.circumferenceCm}cm (${beadMetrics.sizeLabel})`
+                ? `Vòng tay đá ${BEAD_DIAMETER_MM}mm - Chu vi ${beadMetrics.circumferenceCm}cm (${beadMetrics.sizeLabel})`
                 : placedCharms.length > 0 || engraving.trim()
                   ? 'Kéo charm hoặc tag để đổi vị trí'
                   : 'Chọn charm bên phải để bắt đầu'}

@@ -8,8 +8,8 @@ import { AstrixLogo } from '@/components/astrix-logo';
 
 const ANNOUNCEMENTS = [
   {
-    tagRed: 'HOT · GIẢM ĐẾN 20%',
-    text: 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ · Xem bộ sưu tập',
+    tagRed: 'HOT - GIẢM ĐẾN 20%',
+    text: 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ - Xem bộ sưu tập',
     href: '/shop'
   },
   {
@@ -19,7 +19,7 @@ const ANNOUNCEMENTS = [
   },
   {
     tagRed: 'CAM KẾT',
-    text: 'Trang sức bạc 925 thủ công · Chỉnh size miễn phí 7 ngày · Làm sáng bạc trọn đời',
+    text: 'Trang sức bạc 925 thủ công - Chỉnh size miễn phí 7 ngày - Làm sáng bạc trọn đời',
     href: '/story#bao-hanh'
   }
 ];

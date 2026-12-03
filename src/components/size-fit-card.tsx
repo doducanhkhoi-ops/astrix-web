@@ -48,7 +48,7 @@ export function SizeFitCard({
           <div className="bg-[var(--bg-card)] px-3 py-2 border border-[var(--border-soft)]">
             <div className="text-[11px] font-medium text-[var(--text-secondary)]">Đường kính &amp; Chu vi</div>
             <div className="text-sm font-bold text-[var(--text-primary)] tabular-nums">
-              {ring.diameterMm} mm · {ring.circumferenceMm} mm
+              {ring.diameterMm} mm - {ring.circumferenceMm} mm
             </div>
           </div>
           <div className="bg-[var(--bg-card)] px-3 py-2 border border-[var(--border-soft)]">
@@ -90,7 +90,7 @@ export function SizeFitCard({
           </div>
           <div className="text-sm font-bold text-[var(--text-primary)] tabular-nums">
             {isBeadedStone
-              ? `${metrics.beadCount} hạt · ${metrics.circumferenceCm} cm`
+              ? `${metrics.beadCount} hạt - ${metrics.circumferenceCm} cm`
               : `${metrics.circumferenceCm} cm`}
           </div>
         </div>

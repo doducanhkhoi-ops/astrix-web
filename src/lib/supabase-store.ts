@@ -138,7 +138,7 @@ function mapSettingsRow(r: any): StoreSettings {
     messengerUrl:
       r?.messenger_url || process.env.NEXT_PUBLIC_MESSENGER_URL || 'https://m.me/astrixjewelry.vn',
     promoBanner:
-      r?.promo_banner || 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ · Xem bộ sưu tập',
+      r?.promo_banner || 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ - Xem bộ sưu tập',
     hotline: r?.hotline || '0786 398 998',
     storeEmail: r?.store_email || 'care@astrix.vn'
   };

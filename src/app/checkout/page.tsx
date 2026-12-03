@@ -348,7 +348,7 @@ export default function CheckoutPage() {
                 <img src={item.image} alt={item.name} className="w-12 h-14 object-cover border border-[var(--border-soft)] shrink-0" />
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="font-semibold truncate">{item.name}</div>
-                  <div className="text-[11px] text-[var(--text-secondary)]">{item.material} · {item.size}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">{item.material} - {item.size}</div>
                   {item.charmNames.length > 0 && (
                     <div className="text-[11px] text-[var(--text-secondary)]">Charm: {item.charmNames.join(', ')}</div>
                   )}

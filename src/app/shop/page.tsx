@@ -170,7 +170,7 @@ function ShopContent() {
           <p className="text-[13px] sm:text-sm text-[var(--text-secondary)]">{copy.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="text-xs text-[var(--text-secondary)]">Chế tác 3-5 ngày · Miễn phí giao hàng từ 600.000đ</div>
+          <div className="text-xs text-[var(--text-secondary)]">Chế tác 3-5 ngày - Miễn phí giao hàng từ 600.000đ</div>
           {isAdmin && adminModeActive && (
             <button
               type="button"
@@ -190,7 +190,8 @@ function ShopContent() {
           { key: 'bracelets', label: 'Vòng tay' },
           { key: 'rings', label: 'Nhẫn' },
           { key: 'earrings', label: 'Khuyên tai' },
-          { key: 'sets', label: 'Trang sức theo bộ' }
+          { key: 'sets', label: 'Trang sức theo bộ' },
+          { key: 'charms', label: 'Đá & Charm' }
         ].map((tab) => {
           const active = validCat === tab.key && !queryParam;
           return (
@@ -199,6 +200,7 @@ function ShopContent() {
               type="button"
               onClick={() => {
                 if (tab.key === 'all') router.push('/shop');
+                else if (tab.key === 'charms') router.push('/charms');
                 else router.push(`/shop?cat=${tab.key}`);
               }}
               className={`px-3.5 py-2 text-xs font-semibold border transition-colors ${

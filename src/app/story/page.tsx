@@ -7,7 +7,7 @@ export default function StoryPage() {
       {/* Hero */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border-b border-[var(--border-soft)] pb-12">
         <div className="lg:col-span-6 space-y-5">
-          <p className="eyebrow">Câu chuyện thương hiệu · ASTRIX Studio</p>
+          <p className="eyebrow">Câu chuyện thương hiệu - ASTRIX Studio</p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold leading-tight text-[var(--text-primary)]">
             Trang sức bạc 925 chế tác thủ công tại TP.HCM
           </h1>
@@ -38,17 +38,17 @@ export default function StoryPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
-              step: '01 · Tuyển chọn đá',
+              step: '01 - Tuyển chọn đá',
               title: 'Vân đá thật, không nhuộm màu',
               desc: 'Từng viên Thạch Anh Hồng, Đá Mặt Trăng, Aquamarine và charm Trăng Xà Cừ được tuyển chọn kỹ theo độ trong và sắc độ.'
             },
             {
-              step: '02 · Xâu thủ công',
+              step: '02 - Xâu thủ công',
               title: 'Chắc chắn trong từng mối nối',
               desc: 'Thợ thủ công xâu tay theo đúng size bạn đặt, kiểm tra kỹ độ bền khóa cài và bề mặt bạc 925 trước khi hoàn thiện.'
             },
             {
-              step: '03 · Gửi ảnh duyệt Zalo',
+              step: '03 - Gửi ảnh duyệt Zalo',
               title: 'Xem thành phẩm trước khi giao',
               desc: 'Trước khi đóng hộp nhung, Studio gửi ảnh chụp thật qua Zalo để bạn kiểm tra và xác nhận.'
             }

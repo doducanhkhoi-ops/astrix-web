@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import React, { Suspense } from 'react';
 import localFont from 'next/font/local';
+import { Be_Vietnam_Pro } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/store-context';
 import { SiteHeader } from '@/components/site-header';
@@ -8,6 +9,13 @@ import { SiteOverlays } from '@/components/site-overlays';
 import { SiteFooter } from '@/components/site-footer';
 import { SupportChatWidget } from '@/components/support-chat-widget';
 import { AdminStorefrontBar } from '@/components/admin-storefront-controls';
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ['latin', 'vietnamese'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-be-vietnam',
+  display: 'swap'
+});
 
 const nangGaret = localFont({
   src: [
@@ -68,7 +76,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${nangGaret.variable} ${nangUniNeue.variable}`}>
+    <html lang="vi" className={`${beVietnamPro.variable} ${nangGaret.variable} ${nangUniNeue.variable}`}>
       <body className="min-h-screen flex flex-col">
         <StoreProvider>
           <Suspense fallback={<div className="h-28 bg-[var(--bg-page)] border-b border-[var(--border-soft)]" />}>

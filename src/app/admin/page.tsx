@@ -359,10 +359,24 @@ export default function AdminPage() {
     );
   }
 
+  const paidOrders = orders.filter((o) => o.paymentStatus === 'paid' && o.status !== 'cancelled');
+  const paidRevenue = paidOrders.reduce((sum, o) => sum + o.total, 0);
+  const awaitingPaymentOrders = orders.filter(
+    (o) => o.paymentStatus !== 'paid' && o.status === 'pending' && o.paymentMethod !== 'COD'
+  );
+  const confirmingOrders = orders.filter(
+    (o) =>
+      o.paymentStatus !== 'paid' &&
+      o.status !== 'cancelled' &&
+      !(o.status === 'pending' && o.paymentMethod !== 'COD')
+  );
   const totalRevenue = orders
-    .filter((o) => o.status !== 'cancelled')
+    .filter(
+      (o) =>
+        o.status !== 'cancelled' &&
+        (o.paymentStatus === 'paid' || o.paymentMethod === 'COD' || o.status !== 'pending')
+    )
     .reduce((sum, o) => sum + o.total, 0);
-  const pendingOrders = orders.filter((o) => o.status === 'pending' || o.status === 'crafting').length;
   const openFeedbacks = feedbacks.filter((f) => f.status === 'open').length;
   const lowStockProducts = products.filter((p) => p.stock <= 5);
   const filteredFeedbacks = feedbacks.filter((f) => (fbFilter === 'all' ? true : f.type === fbFilter));
@@ -372,7 +386,7 @@ export default function AdminPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
         <div>
-          <p className="eyebrow">ASTRIX Backoffice · {adminEmail}</p>
+          <p className="eyebrow">ASTRIX Backoffice - {adminEmail}</p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">Trang Quản Trị Cửa Hàng</h1>
         </div>
         <div className="flex items-center gap-2.5">
@@ -420,14 +434,21 @@ export default function AdminPage() {
       {/* TAB 1: OVERVIEW */}
       {tab === 'overview' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
               <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Doanh thu ước tính</div>
-              <div className="font-display text-3xl font-semibold mt-1 tabular-nums">{formatVND(totalRevenue)}</div>
+              <div className="font-display text-2xl font-semibold mt-1 tabular-nums">{formatVND(totalRevenue)}</div>
+              <div className="text-[11px] text-[var(--text-secondary)] mt-1">Đã thanh toán: {formatVND(paidRevenue)}</div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Đơn đang xử lý</div>
-              <div className="font-display text-3xl font-semibold mt-1">{pendingOrders}</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Đơn đã thanh toán</div>
+              <div className="font-display text-3xl font-semibold mt-1 text-emerald-700">{paidOrders.length}</div>
+            </div>
+            <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Chờ XN / Chờ TT</div>
+              <div className="font-display text-3xl font-semibold mt-1">
+                {confirmingOrders.length} <span className="text-base text-[var(--text-secondary)]">/ {awaitingPaymentOrders.length} chờ TT</span>
+              </div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
               <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Sản phẩm / Sắp hết hàng</div>
@@ -450,8 +471,8 @@ export default function AdminPage() {
               {orders.slice(0, 4).map((o) => (
                 <div key={o.id} className="flex items-center justify-between text-xs py-2 border-b border-[var(--border-soft)] last:border-0">
                   <div>
-                    <div className="font-semibold">#{o.id} · {o.customerName}</div>
-                    <div className="text-[11px] text-[var(--text-secondary)]">{o.items.length} sản phẩm · {o.paymentMethod}</div>
+                    <div className="font-semibold">#{o.id} - {o.customerName}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">{o.items.length} sản phẩm - {o.paymentMethod}</div>
                   </div>
                   <div className="text-right">
                     <div className="font-semibold tabular-nums">{formatVND(o.total)}</div>
@@ -655,7 +676,7 @@ export default function AdminPage() {
                       <div>
                         <div className="font-semibold text-[var(--text-primary)]">{p.name}</div>
                         <div className="text-[10px] text-[var(--text-secondary)]">
-                          {p.sku} · {p.badge} · ★ {p.rating} ({p.reviewCount})
+                          {p.sku} - {p.badge} - ★ {p.rating} ({p.reviewCount})
                         </div>
                       </div>
                     </td>
@@ -771,7 +792,7 @@ export default function AdminPage() {
                 <div>
                   <span className="font-semibold text-sm">Đơn #{o.id}</span>
                   <span className="text-xs text-[var(--text-secondary)] ml-3">
-                    {new Date(o.createdAt).toLocaleString('vi-VN')} · {o.paymentMethod}
+                    {new Date(o.createdAt).toLocaleString('vi-VN')} - {o.paymentMethod}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -842,7 +863,7 @@ export default function AdminPage() {
                   <span className="font-semibold text-sm">{fb.customerName}</span>
                   {fb.contact && <span className="text-[var(--text-secondary)]">({fb.contact})</span>}
                   <span className="px-2 py-0.5 text-[10px] uppercase bg-[var(--bg-elevated)] border border-[var(--border-soft)]">
-                    {fb.type === 'chat_escalation' ? `AI → ${fb.channel.toUpperCase()}` : `${fb.rating || 5}★ · ${fb.productName || 'Sản phẩm'}`}
+                    {fb.type === 'chat_escalation' ? `AI → ${fb.channel.toUpperCase()}` : `${fb.rating || 5}★ - ${fb.productName || 'Sản phẩm'}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

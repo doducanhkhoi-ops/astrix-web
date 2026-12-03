@@ -166,7 +166,7 @@ export default function CharmsPage() {
             {selectedIds
               .map((id) => ASTRIX_CHARMS.find((c) => c.id === id)?.name)
               .filter(Boolean)
-              .join(' · ')}
+              .join(' - ')}
           </div>
           <div className="flex items-center gap-2.5">
             <button

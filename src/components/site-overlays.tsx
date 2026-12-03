@@ -134,7 +134,7 @@ export function SiteOverlays() {
                     <img src={p.image} alt={p.name} className="w-12 h-14 object-cover border border-[var(--border-soft)]" />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold truncate">{p.name}</div>
-                      <div className="text-[11px] text-[var(--text-secondary)]">{p.sku} · {formatVND(p.price)}</div>
+                      <div className="text-[11px] text-[var(--text-secondary)]">{p.sku} - {formatVND(p.price)}</div>
                     </div>
                   </Link>
                 ))}
@@ -147,7 +147,7 @@ export function SiteOverlays() {
                 {searchResults.charms.map((c) => (
                   <Link
                     key={c.id}
-                    href={`/studio?charms=${c.id}`}
+                    href="/charms"
                     onClick={closeOverlays}
                     className="flex items-center justify-between p-2.5 border border-[var(--border-soft)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-card)]"
                   >
@@ -207,7 +207,7 @@ export function SiteOverlays() {
                       <span>{formatVND(b.totalPrice)}</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)]">
-                      {b.material} · {b.charmIds.length} charm {b.engraving ? `· Khắc "${b.engraving}"` : ''}
+                      {b.material} - {b.charmIds.length} charm {b.engraving ? `· Khắc "${b.engraving}"` : ''}
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <Link
@@ -293,7 +293,7 @@ export function SiteOverlays() {
                       </button>
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)] mt-0.5 space-y-0.5">
-                      <div>{item.material} · {item.size}</div>
+                      <div>{item.material} - {item.size}</div>
                       {item.charmNames.length > 0 && <div>Charm: {item.charmNames.join(', ')}</div>}
                       {item.engraving && <div>Khắc: &ldquo;{item.engraving}&rdquo;</div>}
                     </div>
