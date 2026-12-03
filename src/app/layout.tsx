@@ -50,10 +50,10 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/astrix-sample-images/products/1_main.jpg',
-        width: 800,
-        height: 800,
-        alt: 'ASTRIX Trang sức bạc 925 thủ công'
+        url: '/astrix-og-logo.png',
+        width: 1200,
+        height: 630,
+        alt: 'ASTRIX | Wear Your Own Constellation'
       }
     ]
   },
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     title: 'ASTRIX | Wear Your Own Constellation',
     description:
       'Trang sức bạc 925 chế tác thủ công, kết hợp đá tự nhiên và xà cừ chọn lọc tại TP.HCM.',
-    images: ['/astrix-sample-images/products/1_main.jpg']
+    images: ['/astrix-og-logo.png']
   }
 };
 
