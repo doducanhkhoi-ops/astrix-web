@@ -147,7 +147,7 @@ export function SiteOverlays() {
                 {searchResults.charms.map((c) => (
                   <Link
                     key={c.id}
-                    href="/charms"
+                    href={`/charms#charm-${c.id}`}
                     onClick={closeOverlays}
                     className="flex items-center justify-between p-2.5 border border-[var(--border-soft)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-card)]"
                   >

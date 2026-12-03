@@ -90,7 +90,8 @@ export default function CharmsPage() {
           return (
             <article
               key={charm.id}
-              className={`bg-[var(--bg-card)] border transition-all flex flex-col justify-between ${
+              id={`charm-${charm.id}`}
+              className={`scroll-mt-28 bg-[var(--bg-card)] border transition-all flex flex-col justify-between ${
                 isSelected ? 'border-[var(--accent-warm)] ring-1 ring-[var(--accent-warm)]' : 'border-[var(--border-soft)]'
               }`}
             >
