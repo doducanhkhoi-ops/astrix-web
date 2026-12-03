@@ -36,9 +36,34 @@ const nangUniNeue = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://astrix-web.vercel.app'),
   title: 'ASTRIX | Wear Your Own Constellation',
   description:
-    'Trang sức bạc 925 chế tác thủ công, kết hợp đá tự nhiên và xà cừ chọn lọc tại TP.HCM.'
+    'Trang sức bạc 925 chế tác thủ công, kết hợp đá tự nhiên và xà cừ chọn lọc tại TP.HCM.',
+  openGraph: {
+    title: 'ASTRIX | Wear Your Own Constellation',
+    description:
+      'Trang sức bạc 925 chế tác thủ công, kết hợp đá tự nhiên và xà cừ chọn lọc tại TP.HCM.',
+    url: 'https://astrix-web.vercel.app',
+    siteName: 'ASTRIX',
+    locale: 'vi_VN',
+    type: 'website',
+    images: [
+      {
+        url: '/astrix-sample-images/products/1_main.jpg',
+        width: 800,
+        height: 800,
+        alt: 'ASTRIX Trang sức bạc 925 thủ công'
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ASTRIX | Wear Your Own Constellation',
+    description:
+      'Trang sức bạc 925 chế tác thủ công, kết hợp đá tự nhiên và xà cừ chọn lọc tại TP.HCM.',
+    images: ['/astrix-sample-images/products/1_main.jpg']
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
