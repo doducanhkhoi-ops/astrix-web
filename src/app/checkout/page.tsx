@@ -26,7 +26,7 @@ interface AppliedVoucher {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, cartSubtotal, user, hydrated, updateCartQty, removeFromCart, clearCart, showToast } = useStore();
+  const { cart, cartSubtotal, user, hydrated, openOverlay, updateCartQty, removeFromCart, clearCart, showToast } = useStore();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -110,6 +110,12 @@ export default function CheckoutPage() {
     }
     if (!address.trim()) {
       showToast('Vui lòng nhập địa chỉ nhận hàng');
+      return;
+    }
+
+    if (!user) {
+      showToast('Vui lòng đăng nhập tài khoản trước khi đặt hàng và thanh toán.');
+      openOverlay('account');
       return;
     }
 
@@ -212,6 +218,24 @@ export default function CheckoutPage() {
         <p className="eyebrow">Hoàn tất đơn hàng</p>
         <h1 className="font-display text-4xl font-semibold">Thanh toán &amp; Giao hàng</h1>
       </div>
+
+      {!user && (
+        <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--accent-warm)] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <strong className="text-[var(--text-primary)]">Yêu cầu đăng nhập để thanh toán</strong>
+            <p className="text-[var(--text-secondary)] mt-0.5">
+              Vui lòng đăng nhập tài khoản Google hoặc Email để bảo vệ đơn hàng và theo dõi tiến độ chế tác.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openOverlay('account')}
+            className="btn-solid shrink-0"
+          >
+            Đăng nhập ngay
+          </button>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Shipping & Payment */}

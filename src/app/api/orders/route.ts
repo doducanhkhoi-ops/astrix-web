@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { getAuthenticatedUserId } from '@/lib/supabase-admin';
+import { getAuthenticatedUserId, isSupabaseServerConfigured } from '@/lib/supabase-admin';
 import {
   ASTRIX_CHARMS,
   EARRING_PAIR_SURCHARGE,
@@ -246,6 +246,12 @@ export async function POST(req: NextRequest) {
       rawPm === 'vietqr' || rawPm.includes('trực tuyến') || rawPm === 'escrow' ? 'VietQR' : 'COD';
 
     const authUserId = await getAuthenticatedUserId(req);
+    if (isSupabaseServerConfigured() && !authUserId) {
+      return NextResponse.json(
+        { ok: false, message: 'Vui lòng đăng nhập tài khoản trước khi đặt hàng và thanh toán.' },
+        { status: 401 }
+      );
+    }
     const orderCode = Number(`${Date.now().toString().slice(-7)}${crypto.randomInt(10, 99)}`);
     const orderId = `AST-${Date.now().toString().slice(-6)}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
