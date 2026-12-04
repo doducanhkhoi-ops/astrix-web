@@ -12,15 +12,24 @@ interface ChatItem {
   handoffMessage?: string;
 }
 
-const QUICK_PROMPTS = [
+const QUICK_PROMPTS_VI = [
   'Hướng dẫn đo size',
   'Phí ship & bảo hành',
   'Tư vấn phối charm 3D',
   'Tôi muốn gặp nhân viên'
 ];
 
+const QUICK_PROMPTS_EN = [
+  'Sizing guide',
+  'Shipping & warranty',
+  '3D charm styling tips',
+  'Talk to a specialist'
+];
+
 export function SupportChatWidget() {
-  const { user, showToast } = useStore();
+  const { user, showToast, lang } = useStore();
+  const en = lang === 'en';
+  const QUICK_PROMPTS = en ? QUICK_PROMPTS_EN : QUICK_PROMPTS_VI;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);

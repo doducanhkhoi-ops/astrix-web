@@ -7,6 +7,45 @@ import { useStore } from '@/context/store-context';
 import { QuickCustomizeModal } from '@/components/quick-customize-modal';
 import { AdminProductEditorModal } from '@/components/admin-storefront-controls';
 
+const CRAFT_STAGES_EN = [
+  {
+    num: '01',
+    tab: 'Natural Stone Selection',
+    title: 'Genuine patterns, never dyed',
+    desc: 'Rose Quartz, Moonstone, Aquamarine, and Mother of Pearl are hand-picked bead by bead for clarity and natural veining.',
+    image: '/astrix-sample-images/products/poppy.jpg',
+    ctaLabel: 'Explore Stones & Charms',
+    ctaHref: '/charms'
+  },
+  {
+    num: '02',
+    tab: 'Handcrafted',
+    title: 'Precision in every 925 silver link',
+    desc: 'Each piece is hand-strung, fitted with a sturdy 925 sterling silver clasp, and finished in 3-5 days at our studio.',
+    image: '/astrix-sample-images/products/5_main.jpg',
+    ctaLabel: 'Choose a Design',
+    ctaHref: '/shop'
+  },
+  {
+    num: '03',
+    tab: 'Charms & Engraving',
+    title: '3D preview and custom engraved tag',
+    desc: 'Pick natural stone charms, add free engraving on a silver tag, and rotate 360° before ordering.',
+    image: '/astrix-sample-images/products/1_main.jpg',
+    ctaLabel: 'Try 3D Studio',
+    ctaHref: '/studio'
+  },
+  {
+    num: '04',
+    tab: 'Photo Approval via Zalo',
+    title: 'See your piece before we pack it',
+    desc: 'Our studio sends real photos via Zalo for your final check before boxing and shipping.',
+    image: '/astrix-sample-images/products/4_hover.jpg',
+    ctaLabel: 'View Warranty Policy',
+    ctaHref: '/story#bao-hanh'
+  }
+];
+
 const CRAFT_STAGES = [
   {
     num: '01',
@@ -80,7 +119,9 @@ type HomeProduct = AstrixProduct & {
 };
 
 export default function HomePage() {
-  const { wishlist, toggleWishlist, isAdmin, adminModeActive, showToast } = useStore();
+  const { wishlist, toggleWishlist, isAdmin, adminModeActive, showToast, lang } = useStore();
+  const en = lang === 'en';
+  const craftStages = en ? CRAFT_STAGES_EN : CRAFT_STAGES;
   const [liveProducts, setLiveProducts] = useState<HomeProduct[]>(ASTRIX_PRODUCTS);
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [qcProduct, setQcProduct] = useState<AstrixProduct | null>(null);
@@ -132,7 +173,7 @@ export default function HomePage() {
 
   const regularProducts = liveProducts.filter((p) => p.category !== 'sets');
   const giftSetProducts = liveProducts.filter((p) => p.category === 'sets');
-  const activeCraft = CRAFT_STAGES[activeCraftIdx];
+  const activeCraft = craftStages[activeCraftIdx];
   const studioSpanClass = getStudioSpanClass(regularProducts.length);
   const isWideStudioCard = regularProducts.length % 4 !== 3;
 
@@ -159,9 +200,9 @@ export default function HomePage() {
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#e2d1bc]">
               <span className="text-[#d64545] font-extrabold">HOT</span>
               <span className="mx-2 text-[#8f7c6b]">/</span>
-              <span className="text-[#d64545] font-extrabold">GIẢM ĐẾN 20%</span>
-              <span className="mx-2 text-[#8f7c6b]">·</span>
-              <span>BST BẠC 925 THỦ CÔNG</span>
+              <span className="text-[#d64545] font-extrabold">{en ? 'UP TO 20% OFF' : 'GIẢM ĐẾN 20%'}</span>
+              <span className="mx-2 text-[#8f7c6b]">-</span>
+              <span>{en ? 'HANDCRAFTED 925 SILVER' : 'BST BẠC 925 THỦ CÔNG'}</span>
             </p>
 
             <h1 className="font-display text-[46px] sm:text-7xl lg:text-[84px] font-bold leading-[0.98] tracking-[-0.03em] text-[#fffdf9]">
@@ -172,7 +213,9 @@ export default function HomePage() {
             </h1>
 
             <p className="text-sm sm:text-base font-normal text-[#e8dfd4] leading-relaxed max-w-md">
-              Trang sức bạc 925 chế tác thủ công, phối hạt đá tự nhiên chọn lọc cùng charm xà cừ tinh tế.
+              {en
+                ? 'Handcrafted 925 sterling silver jewelry, paired with selected natural stones and delicate mother-of-pearl charms.'
+                : 'Trang sức bạc 925 chế tác thủ công, phối hạt đá tự nhiên chọn lọc cùng charm xà cừ tinh tế.'}
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -180,13 +223,13 @@ export default function HomePage() {
                 href="#bestsellers-section"
                 className="inline-flex items-center justify-center whitespace-nowrap px-7 py-3.5 bg-[#f7f3eb] text-[#1f1b18] text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#fffdf9] transition-all duration-300"
               >
-                Khám phá bộ sưu tập
+                {en ? 'Explore Collection' : 'Khám phá bộ sưu tập'}
               </a>
               <Link
                 href="/studio"
                 className="inline-flex items-center justify-center whitespace-nowrap px-7 py-3.5 border border-[#f7f3eb]/55 bg-[#1f1b18]/35 text-[#fffdf9] text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#fffdf9]/15 transition-all duration-300"
               >
-                Tự thiết kế 3D
+                {en ? 'Design in 3D' : 'Tự thiết kế 3D'}
               </Link>
             </div>
           </div>
@@ -197,15 +240,21 @@ export default function HomePage() {
           <div className="astrix-container py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-[13px]">
             <div className="flex items-center gap-3">
               <span className="font-display text-lg font-bold text-[#e2d1bc]">925</span>
-              <span className="font-normal text-[#e6dfd5]">Bạc chuẩn tuổi, dịu nhẹ cho da nhạy cảm</span>
+              <span className="font-normal text-[#e6dfd5]">
+                {en ? 'Certified sterling silver, gentle on sensitive skin' : 'Bạc chuẩn tuổi, dịu nhẹ cho da nhạy cảm'}
+              </span>
             </div>
             <div className="flex items-center gap-3 sm:border-l sm:border-[#fffdf9]/15 sm:pl-5">
               <span className="font-display text-lg font-bold text-[#e2d1bc]">100%</span>
-              <span className="font-normal text-[#e6dfd5]">Đá tự nhiên và xà cừ chọn lọc</span>
+              <span className="font-normal text-[#e6dfd5]">
+                {en ? 'Selected natural stones & mother of pearl' : 'Đá tự nhiên và xà cừ chọn lọc'}
+              </span>
             </div>
             <div className="flex items-center gap-3 sm:border-l sm:border-[#fffdf9]/15 sm:pl-5">
-              <span className="font-display text-lg font-bold text-[#e2d1bc]">3-5 ngày</span>
-              <span className="font-normal text-[#e6dfd5]">Hoàn thiện thủ công tỉ mỉ tại xưởng</span>
+              <span className="font-display text-lg font-bold text-[#e2d1bc]">{en ? '3-5 days' : '3-5 ngày'}</span>
+              <span className="font-normal text-[#e6dfd5]">
+                {en ? 'Hand-finished with care at our studio' : 'Hoàn thiện thủ công tỉ mỉ tại xưởng'}
+              </span>
             </div>
           </div>
         </div>

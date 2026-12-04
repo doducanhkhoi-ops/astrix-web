@@ -212,35 +212,7 @@ export function SiteHeader() {
           <AstrixLogo variant="dark" className="h-7 sm:h-10 w-auto" />
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2.5 justify-self-end">
-          <div
-            className="inline-flex items-center border border-[var(--border-soft)] bg-[var(--bg-page)] rounded-[2px] p-0.5 text-[10px] font-semibold tracking-wider shrink-0"
-            role="group"
-            aria-label={lang === 'en' ? 'Language' : 'Ngôn ngữ'}
-          >
-            <button
-              type="button"
-              onClick={() => setLang('vi')}
-              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
-                lang === 'vi'
-                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              VI
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
-                lang === 'en'
-                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              EN
-            </button>
-          </div>
+        <div className="flex items-center gap-1 sm:gap-2 justify-self-end">
           <button
             type="button"
             onClick={() => openOverlay('search')}
@@ -279,7 +251,7 @@ export function SiteHeader() {
               <circle cx="12" cy="8" r="4" />
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
             </svg>
-            <span className="hidden md:inline max-w-[110px] truncate">
+            <span className="hidden md:inline w-[76px] text-left truncate">
               {mounted && user ? user.name : lang === 'en' ? 'Sign in' : 'Đăng nhập'}
             </span>
           </button>
@@ -294,11 +266,40 @@ export function SiteHeader() {
               <path d="M6 8h12l1 12H5L6 8Z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
-            <span className="hidden sm:inline">{lang === 'en' ? 'Cart' : 'Giỏ hàng'}</span>
+            <span className="hidden sm:inline min-w-[54px] text-center">{lang === 'en' ? 'Cart' : 'Giỏ hàng'}</span>
             <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold flex items-center justify-center">
               {mounted ? cartCount : 0}
             </span>
           </button>
+
+          <div
+            className="inline-flex items-center border border-[var(--border-soft)] bg-[var(--bg-page)] rounded-[2px] p-0.5 text-[10px] font-semibold tracking-wider shrink-0"
+            role="group"
+            aria-label={lang === 'en' ? 'Language' : 'Ngôn ngữ'}
+          >
+            <button
+              type="button"
+              onClick={() => setLang('vi')}
+              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
+                lang === 'vi'
+                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              VI
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
+                lang === 'en'
+                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </div>
 
