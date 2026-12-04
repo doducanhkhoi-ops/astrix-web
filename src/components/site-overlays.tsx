@@ -36,8 +36,10 @@ export function SiteOverlays() {
     signInWithGoogle,
     signInWithEmail,
     signOut,
-    toastMessage
+    toastMessage,
+    lang
   } = useStore();
+  const en = lang === 'en';
 
   const [liveProducts, setLiveProducts] = useState<AstrixProduct[]>(ASTRIX_PRODUCTS);
   const [searchQuery, setSearchQuery] = useState('');
@@ -116,13 +118,13 @@ export function SiteOverlays() {
                   router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`);
                 }
               }}
-              placeholder="Tìm sản phẩm, loại đá hoặc charm..."
+              placeholder={en ? 'Search jewelry, stones, or charms...' : 'Tìm sản phẩm, loại đá hoặc charm...'}
               className="w-full px-3.5 py-2.5 text-xs bg-[var(--bg-elevated)] border border-[var(--border-soft)] focus:outline-none focus:border-[var(--accent-warm)]"
             />
           </div>
           <div className="flex-1 overflow-y-auto p-5 space-y-6">
             <div>
-              <p className="eyebrow mb-3">Trang sức ({searchResults.products.length})</p>
+              <p className="eyebrow mb-3">{en ? 'Jewelry' : 'Trang sức'} ({searchResults.products.length})</p>
               <div className="space-y-2.5">
                 {searchResults.products.map((p) => (
                   <Link
@@ -142,7 +144,7 @@ export function SiteOverlays() {
             </div>
 
             <div>
-              <p className="eyebrow mb-3">Đá &amp; Charm ({searchResults.charms.length})</p>
+              <p className="eyebrow mb-3">{en ? 'Stones & Charms' : 'Đá & Charm'} ({searchResults.charms.length})</p>
               <div className="space-y-2">
                 {searchResults.charms.map((c) => (
                   <Link

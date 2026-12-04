@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useStore } from '@/context/store-context';
 import { AstrixLogo } from '@/components/astrix-logo';
 
-const ANNOUNCEMENTS = [
+const ANNOUNCEMENTS_VI = [
   {
     tagRed: 'HOT - GIẢM ĐẾN 20%',
     text: 'Miễn phí giao hàng toàn quốc cho đơn từ 600.000đ - Xem bộ sưu tập',
@@ -24,7 +24,25 @@ const ANNOUNCEMENTS = [
   }
 ];
 
-const NAV_ITEMS = [
+const ANNOUNCEMENTS_EN = [
+  {
+    tagRed: 'HOT - UP TO 20% OFF',
+    text: 'Free nationwide shipping on orders from 600,000đ - Explore the collection',
+    href: '/shop'
+  },
+  {
+    tagRed: '3D STUDIO',
+    text: 'Pair freshwater pearls and natural stones directly on your bracelet',
+    href: '/studio'
+  },
+  {
+    tagRed: 'PROMISE',
+    text: 'Handcrafted 925 sterling silver - 7-day free resizing - Lifetime silver polishing',
+    href: '/story#bao-hanh'
+  }
+];
+
+const NAV_ITEMS_VI = [
   { key: 'home', label: 'TRANG CHỦ', href: '/' },
   { key: 'shop', label: 'SẢN PHẨM', href: '/shop' },
   { key: 'necklaces', label: 'VÒNG CỔ', href: '/shop?cat=necklaces' },
@@ -38,10 +56,26 @@ const NAV_ITEMS = [
   { key: 'orders', label: 'ĐƠN HÀNG', href: '/orders' }
 ];
 
+const NAV_ITEMS_EN = [
+  { key: 'home', label: 'HOME', href: '/' },
+  { key: 'shop', label: 'SHOP', href: '/shop' },
+  { key: 'necklaces', label: 'NECKLACES', href: '/shop?cat=necklaces' },
+  { key: 'bracelets', label: 'BRACELETS', href: '/shop?cat=bracelets' },
+  { key: 'rings', label: 'RINGS', href: '/shop?cat=rings' },
+  { key: 'earrings', label: 'EARRINGS', href: '/shop?cat=earrings' },
+  { key: 'charms', label: 'STONES & CHARMS', href: '/charms' },
+  { key: 'sets', label: 'JEWELRY SETS', href: '/shop?cat=sets' },
+  { key: 'studio', label: '3D STUDIO', href: '/studio' },
+  { key: 'story', label: 'OUR STORY', href: '/story' },
+  { key: 'orders', label: 'ORDERS', href: '/orders' }
+];
+
 export function SiteHeader() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { cartCount, wishlist, savedBuilds, user, openOverlay } = useStore();
+  const { cartCount, wishlist, savedBuilds, user, openOverlay, lang, setLang } = useStore();
+  const ANNOUNCEMENTS = lang === 'en' ? ANNOUNCEMENTS_EN : ANNOUNCEMENTS_VI;
+  const NAV_ITEMS = lang === 'en' ? NAV_ITEMS_EN : NAV_ITEMS_VI;
 
   const [mounted, setMounted] = useState(false);
   const [promoIndex, setPromoIndex] = useState(0);
@@ -168,7 +202,9 @@ export function SiteHeader() {
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <span className="truncate">Tìm trang sức, đá, charm...</span>
+            <span className="truncate">
+              {lang === 'en' ? 'Search jewelry, stones, charms...' : 'Tìm trang sức, đá, charm...'}
+            </span>
           </button>
         </div>
 
@@ -177,6 +213,34 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-2.5 justify-self-end">
+          <div
+            className="inline-flex items-center border border-[var(--border-soft)] bg-[var(--bg-page)] rounded-[2px] p-0.5 text-[10px] font-semibold tracking-wider shrink-0"
+            role="group"
+            aria-label={lang === 'en' ? 'Language' : 'Ngôn ngữ'}
+          >
+            <button
+              type="button"
+              onClick={() => setLang('vi')}
+              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
+                lang === 'vi'
+                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              VI
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
+                lang === 'en'
+                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => openOverlay('search')}
@@ -216,7 +280,7 @@ export function SiteHeader() {
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
             </svg>
             <span className="hidden md:inline max-w-[110px] truncate">
-              {mounted && user ? user.name : 'Đăng nhập'}
+              {mounted && user ? user.name : lang === 'en' ? 'Sign in' : 'Đăng nhập'}
             </span>
           </button>
 
@@ -230,7 +294,7 @@ export function SiteHeader() {
               <path d="M6 8h12l1 12H5L6 8Z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
-            <span className="hidden sm:inline">Giỏ hàng</span>
+            <span className="hidden sm:inline">{lang === 'en' ? 'Cart' : 'Giỏ hàng'}</span>
             <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold flex items-center justify-center">
               {mounted ? cartCount : 0}
             </span>

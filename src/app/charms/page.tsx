@@ -6,7 +6,8 @@ import { ASTRIX_CHARMS, AstrixCharm, MAX_CHARMS_LIMIT, formatVND } from '@/data/
 import { useStore } from '@/context/store-context';
 
 export default function CharmsPage() {
-  const { addToCart, showToast } = useStore();
+  const { addToCart, showToast, lang } = useStore();
+  const en = lang === 'en';
   const [typeFilter, setTypeFilter] = useState<'all' | AstrixCharm['stoneType']>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -26,32 +27,42 @@ export default function CharmsPage() {
     });
   };
 
-  const stoneTypeLabel: Record<AstrixCharm['stoneType'], string> = {
-    stone: 'Đá bán quý',
-    pearl: 'Ngọc trai & Xà cừ',
-    silver: 'Bạc 925'
-  };
+  const stoneTypeLabel: Record<AstrixCharm['stoneType'], string> = en
+    ? {
+        stone: 'Semi-precious Stone',
+        pearl: 'Pearl & Mother of Pearl',
+        silver: '925 Silver'
+      }
+    : {
+        stone: 'Đá bán quý',
+        pearl: 'Ngọc trai & Xà cừ',
+        silver: 'Bạc 925'
+      };
 
   return (
     <div className="astrix-container py-10 space-y-8">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-        <Link href="/" className="hover:text-[var(--text-primary)] hover:underline">Trang chủ</Link>
+        <Link href="/" className="hover:text-[var(--text-primary)] hover:underline">{en ? 'Home' : 'Trang chủ'}</Link>
         <span>/</span>
-        <Link href="/shop" className="hover:text-[var(--text-primary)] hover:underline">Sản phẩm</Link>
+        <Link href="/shop" className="hover:text-[var(--text-primary)] hover:underline">{en ? 'Shop' : 'Sản phẩm'}</Link>
         <span>/</span>
-        <span className="text-[var(--text-primary)] font-semibold">Đá &amp; Charm</span>
+        <span className="text-[var(--text-primary)] font-semibold">{en ? 'Stones & Charms' : 'Đá & Charm'}</span>
       </nav>
 
       <div className="border-b border-[var(--border-soft)] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
-          <p className="eyebrow">Chất liệu tự nhiên</p>
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold">Đá Tự Nhiên, Ngọc Trai &amp; Charm</h1>
+          <p className="eyebrow">{en ? 'Natural Materials' : 'Chất liệu tự nhiên'}</p>
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold">
+            {en ? 'Natural Stones, Pearls & Charms' : 'Đá Tự Nhiên, Ngọc Trai & Charm'}
+          </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Chọn tối đa {MAX_CHARMS_LIMIT} viên ngọc trai, đá tự nhiên và charm để phối trên vòng tay hoặc vòng cổ tại Studio 3D.
+            {en
+              ? `Pick up to ${MAX_CHARMS_LIMIT} pearls, natural stones, and charms to customize your bracelet or necklace in 3D Studio.`
+              : `Chọn tối đa ${MAX_CHARMS_LIMIT} viên ngọc trai, đá tự nhiên và charm để phối trên vòng tay hoặc vòng cổ tại Studio 3D.`}
           </p>
         </div>
         <Link href="/studio" className="btn-outline shrink-0">
-          Mở Studio 3D →
+          {en ? 'Open 3D Studio →' : 'Mở Studio 3D →'}
         </Link>
       </div>
 
@@ -59,10 +70,10 @@ export default function CharmsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-[var(--bg-card)] border border-[var(--border-soft)]">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {[
-            { key: 'all', label: `Tất cả (${ASTRIX_CHARMS.length})` },
-            { key: 'stone', label: 'Đá bán quý' },
-            { key: 'pearl', label: 'Ngọc trai & Xà cừ' },
-            { key: 'silver', label: 'Bạc 925' }
+            { key: 'all', label: `${en ? 'All' : 'Tất cả'} (${ASTRIX_CHARMS.length})` },
+            { key: 'stone', label: en ? 'Semi-precious Stone' : 'Đá bán quý' },
+            { key: 'pearl', label: en ? 'Pearl & Mother of Pearl' : 'Ngọc trai & Xà cừ' },
+            { key: 'silver', label: en ? '925 Silver' : 'Bạc 925' }
           ].map((tab) => (
             <button
               key={tab.key}

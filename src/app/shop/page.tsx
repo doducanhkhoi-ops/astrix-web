@@ -67,7 +67,8 @@ function getShopFillerSpan(count: number) {
 function ShopContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { wishlist, toggleWishlist, recentlyViewed, isAdmin, adminModeActive, showToast } = useStore();
+  const { wishlist, toggleWishlist, recentlyViewed, isAdmin, adminModeActive, showToast, lang } = useStore();
+  const en = lang === 'en';
   const [liveProducts, setLiveProducts] = useState<(AstrixProduct & { rating?: number; reviewCount?: number })[]>(ASTRIX_PRODUCTS);
   const [adminModal, setAdminModal] = useState<{ open: boolean; mode: 'create' | 'edit'; product?: AstrixProduct }>({
     open: false,
@@ -145,15 +146,15 @@ function ShopContent() {
   return (
     <div className="astrix-container py-10 space-y-8">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-        <Link href="/" className="hover:text-[var(--text-primary)] hover:underline">Trang chủ</Link>
+        <Link href="/" className="hover:text-[var(--text-primary)] hover:underline">{en ? 'Home' : 'Trang chủ'}</Link>
         <span>/</span>
         {validCat === 'all' && !queryParam ? (
-          <span className="text-[var(--text-primary)] font-semibold">Sản phẩm</span>
+          <span className="text-[var(--text-primary)] font-semibold">{en ? 'Shop' : 'Sản phẩm'}</span>
         ) : (
           <>
-            <button type="button" onClick={resetAllFilters} className="hover:text-[var(--text-primary)] hover:underline">Sản phẩm</button>
+            <button type="button" onClick={resetAllFilters} className="hover:text-[var(--text-primary)] hover:underline">{en ? 'Shop' : 'Sản phẩm'}</button>
             <span>/</span>
-            <span className="text-[var(--text-primary)] font-semibold">{queryParam ? `Tìm: "${queryParam}"` : copy.breadcrumb}</span>
+            <span className="text-[var(--text-primary)] font-semibold">{queryParam ? `${en ? 'Search' : 'Tìm'}: "${queryParam}"` : copy.breadcrumb}</span>
           </>
         )}
       </nav>
@@ -161,16 +162,18 @@ function ShopContent() {
       <div className="border-b border-[var(--border-soft)] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex items-center gap-2.5">
-            <p className="eyebrow">Bộ sưu tập</p>
+            <p className="eyebrow">{en ? 'Collection' : 'Bộ sưu tập'}</p>
             <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] badge-sale">
-              Giảm đến 20%
+              {en ? 'Up to 20% off' : 'Giảm đến 20%'}
             </span>
           </div>
           <h1 className="font-display text-3xl sm:text-5xl font-bold text-[var(--text-primary)]">{copy.title}</h1>
           <p className="text-[13px] sm:text-sm text-[var(--text-secondary)]">{copy.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="text-xs text-[var(--text-secondary)]">Chế tác 3-5 ngày - Miễn phí giao hàng từ 600.000đ</div>
+          <div className="text-xs text-[var(--text-secondary)]">
+            {en ? 'Crafted in 3-5 days - Free shipping from 600,000đ' : 'Chế tác 3-5 ngày - Miễn phí giao hàng từ 600.000đ'}
+          </div>
           {isAdmin && adminModeActive && (
             <button
               type="button"
@@ -185,13 +188,13 @@ function ShopContent() {
 
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { key: 'all', label: 'Tất cả' },
-          { key: 'necklaces', label: 'Vòng cổ' },
-          { key: 'bracelets', label: 'Vòng tay' },
-          { key: 'rings', label: 'Nhẫn' },
-          { key: 'earrings', label: 'Khuyên tai' },
-          { key: 'sets', label: 'Trang sức theo bộ' },
-          { key: 'charms', label: 'Đá & Charm' }
+          { key: 'all', label: en ? 'All' : 'Tất cả' },
+          { key: 'necklaces', label: en ? 'Necklaces' : 'Vòng cổ' },
+          { key: 'bracelets', label: en ? 'Bracelets' : 'Vòng tay' },
+          { key: 'rings', label: en ? 'Rings' : 'Nhẫn' },
+          { key: 'earrings', label: en ? 'Earrings' : 'Khuyên tai' },
+          { key: 'sets', label: en ? 'Jewelry Sets' : 'Trang sức theo bộ' },
+          { key: 'charms', label: en ? 'Stones & Charms' : 'Đá & Charm' }
         ].map((tab) => {
           const active = validCat === tab.key && !queryParam;
           return (

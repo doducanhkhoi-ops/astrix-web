@@ -81,6 +81,8 @@ interface StoreContextValue {
   ) => Promise<void>;
   signOut: () => Promise<void>;
   showToast: (msg: string) => void;
+  lang: 'vi' | 'en';
+  setLang: (lang: 'vi' | 'en') => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -90,6 +92,7 @@ const WISHLIST_KEY = 'astrix_wishlist';
 const RECENT_KEY = 'astrix_recent_v1';
 const BUILDS_KEY = 'astrix_saved_builds_v1';
 const USER_KEY = 'astrix_user_v1';
+const LANG_KEY = 'astrix_lang_v1';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -97,6 +100,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [savedBuilds, setSavedBuilds] = useState<SavedStudioBuild[]>([]);
   const [user, setUser] = useState<AstrixUser | null>(null);
+  const [lang, setLangState] = useState<'vi' | 'en'>('vi');
   const [hydrated, setHydrated] = useState(false);
 
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
@@ -144,6 +148,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (rawBuilds) setSavedBuilds(JSON.parse(rawBuilds));
       const rawUser = localStorage.getItem(USER_KEY);
       if (rawUser) setUser(JSON.parse(rawUser));
+      const rawLang = localStorage.getItem(LANG_KEY);
+      if (rawLang === 'en' || rawLang === 'vi') {
+        setLangState(rawLang);
+        document.documentElement.lang = rawLang;
+      }
     } catch {
       // Ignore storage errors
     }
@@ -404,7 +413,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     signInWithGoogle,
     signInWithEmail,
     signOut,
-    showToast
+    showToast,
+    lang,
+    setLang: (nextLang: 'vi' | 'en') => {
+      setLangState(nextLang);
+      try {
+        localStorage.setItem(LANG_KEY, nextLang);
+        document.documentElement.lang = nextLang;
+      } catch {}
+    }
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
