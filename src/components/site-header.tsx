@@ -127,27 +127,31 @@ export function SiteHeader() {
   }, [promoVisible]);
 
   useEffect(() => {
+    const container = navListRef.current;
+    const bar = indicatorRef.current;
+    if (!container || !bar) return;
+
     const updateIndicator = () => {
-      const container = navListRef.current;
-      const bar = indicatorRef.current;
-      if (!container || !bar) return;
       const activeEl = container.querySelector<HTMLElement>(`[data-nav-key="${activeKey}"]`);
       if (!activeEl) {
         bar.style.opacity = '0';
         return;
       }
-      const cRect = container.getBoundingClientRect();
-      const aRect = activeEl.getBoundingClientRect();
       bar.style.opacity = '1';
-      bar.style.width = `${aRect.width}px`;
-      bar.style.transform = `translateX(${aRect.left - cRect.left}px)`;
+      bar.style.width = `${activeEl.offsetWidth}px`;
+      bar.style.transform = `translateX(${activeEl.offsetLeft}px)`;
     };
 
     updateIndicator();
     const raf = requestAnimationFrame(updateIndicator);
+    const ro = new ResizeObserver(updateIndicator);
+    ro.observe(container);
+    const activeEl = container.querySelector<HTMLElement>(`[data-nav-key="${activeKey}"]`);
+    if (activeEl) ro.observe(activeEl);
     window.addEventListener('resize', updateIndicator);
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
       window.removeEventListener('resize', updateIndicator);
     };
   }, [activeKey, lang]);
