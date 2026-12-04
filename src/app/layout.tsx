@@ -77,7 +77,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim() || 'G-QRNHG5SRXQ';
   return (
     <html lang="vi" className={`${beVietnamPro.variable} ${nangGaret.variable} ${nangUniNeue.variable}`}>
       <body className="min-h-screen flex flex-col">
