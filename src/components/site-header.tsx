@@ -144,9 +144,13 @@ export function SiteHeader() {
     };
 
     updateIndicator();
+    const raf = requestAnimationFrame(updateIndicator);
     window.addEventListener('resize', updateIndicator);
-    return () => window.removeEventListener('resize', updateIndicator);
-  }, [activeKey]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [activeKey, lang]);
 
   const currentPromo =
     promoIndex === 0 && customPromoText
