@@ -9,6 +9,8 @@ import { SiteOverlays } from '@/components/site-overlays';
 import { SiteFooter } from '@/components/site-footer';
 import { SupportChatWidget } from '@/components/support-chat-widget';
 import { AdminStorefrontBar } from '@/components/admin-storefront-controls';
+import { Analytics } from '@vercel/analytics/next';
+import { GoogleAnalytics } from '@next/third-parties/google';
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
@@ -75,6 +77,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
   return (
     <html lang="vi" className={`${beVietnamPro.variable} ${nangGaret.variable} ${nangUniNeue.variable}`}>
       <body className="min-h-screen flex flex-col">
@@ -88,6 +91,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SupportChatWidget />
           <AdminStorefrontBar />
         </StoreProvider>
+        <Analytics />
+        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
     </html>
   );
