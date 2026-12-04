@@ -28,6 +28,7 @@ export function AdminProductEditorModal({
   const { showToast } = useStore();
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
+  const [nameEn, setNameEn] = useState('');
   const [category, setCategory] = useState<CategoryId>(defaultCategory);
   const [price, setPrice] = useState(450000);
   const [originalPrice, setOriginalPrice] = useState(0);
@@ -36,6 +37,7 @@ export function AdminProductEditorModal({
   const [image, setImage] = useState('/astrix-sample-images/products/1_main.jpg');
   const [hoverImage, setHoverImage] = useState('/astrix-sample-images/products/1_hover.jpg');
   const [shortDesc, setShortDesc] = useState('');
+  const [shortDescEn, setShortDescEn] = useState('');
   const [charmSupported, setCharmSupported] = useState(true);
   const [active, setActive] = useState(true);
 
@@ -43,6 +45,7 @@ export function AdminProductEditorModal({
     if (!open) return;
     if (mode === 'edit' && initialProduct) {
       setName(initialProduct.name);
+      setNameEn(initialProduct.nameEn || '');
       setCategory(initialProduct.category);
       setPrice(initialProduct.price);
       setOriginalPrice(initialProduct.originalPrice || 0);
@@ -51,10 +54,12 @@ export function AdminProductEditorModal({
       setImage(initialProduct.image);
       setHoverImage(initialProduct.hoverImage || initialProduct.image);
       setShortDesc(initialProduct.shortDesc || '');
+      setShortDescEn(initialProduct.shortDescEn || '');
       setCharmSupported(initialProduct.charmSupported);
       setActive(initialProduct.active ?? true);
     } else {
       setName('');
+      setNameEn('');
       setCategory(defaultCategory);
       setPrice(450000);
       setOriginalPrice(0);
@@ -63,6 +68,7 @@ export function AdminProductEditorModal({
       setImage('/astrix-sample-images/products/1_main.jpg');
       setHoverImage('/astrix-sample-images/products/1_hover.jpg');
       setShortDesc('');
+      setShortDescEn('');
       setCharmSupported(defaultCategory === 'necklaces' || defaultCategory === 'bracelets');
       setActive(true);
     }
@@ -97,6 +103,7 @@ export function AdminProductEditorModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
+          nameEn,
           category,
           price,
           originalPrice: originalPrice > price ? originalPrice : undefined,
@@ -106,6 +113,7 @@ export function AdminProductEditorModal({
           image,
           hoverImage,
           shortDesc,
+          shortDescEn,
           charmSupported,
           active
         })
@@ -165,12 +173,21 @@ export function AdminProductEditorModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold mb-1">Tên sản phẩm *</label>
+            <label className="block font-semibold mb-1">Tên sản phẩm (VI) *</label>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="VD: Nhẫn Bạc Trăng Khuyết"
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Tên tiếng Anh (EN)</label>
+            <input
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              placeholder="e.g. Crescent Moon Silver Ring"
               className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
             />
           </div>
@@ -290,14 +307,26 @@ export function AdminProductEditorModal({
           </div>
         </div>
 
-        <div>
-          <label className="block font-semibold mb-1">Mô tả ngắn</label>
-          <textarea
-            rows={2}
-            value={shortDesc}
-            onChange={(e) => setShortDesc(e.target.value)}
-            className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block font-semibold mb-1">Mô tả ngắn (VI)</label>
+            <textarea
+              rows={2}
+              value={shortDesc}
+              onChange={(e) => setShortDesc(e.target.value)}
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold mb-1">Mô tả tiếng Anh (EN)</label>
+            <textarea
+              rows={2}
+              value={shortDescEn}
+              onChange={(e) => setShortDescEn(e.target.value)}
+              placeholder="e.g. Handcrafted 925 sterling silver ring..."
+              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+          </div>
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-[var(--border-soft)]">

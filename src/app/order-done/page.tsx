@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { formatVND } from '@/data/catalog';
-import { CartItem } from '@/context/store-context';
+import { CartItem, useStore } from '@/context/store-context';
 
 interface SavedOrder {
   orderCode: string;
@@ -29,6 +29,8 @@ interface PaymentInfo {
 }
 
 function OrderDoneContent() {
+  const { lang } = useStore();
+  const en = lang === 'en';
   const searchParams = useSearchParams();
   const code = searchParams.get('code') || searchParams.get('id') || 'AST2026';
   const [order, setOrder] = useState<SavedOrder | null>(null);
@@ -89,29 +91,42 @@ function OrderDoneContent() {
     <div className="astrix-container py-14 max-w-2xl space-y-6">
       <div className="p-8 bg-[var(--bg-card)]/65 border border-[var(--border-soft)] space-y-5 text-center morph-enter">
         <span className="inline-block px-3 py-1 bg-[var(--bg-elevated)] border border-[var(--border-soft)] text-[11px] font-semibold uppercase tracking-widest">
-          Đã tiếp nhận đơn hàng
+          {en ? 'Order Received' : 'Đã tiếp nhận đơn hàng'}
         </span>
-        <h1 className="font-display text-4xl font-semibold">Cảm ơn bạn đã chọn ASTRIX</h1>
+        <h1 className="font-display text-4xl font-semibold">
+          {en ? 'Thank you for choosing ASTRIX' : 'Cảm ơn bạn đã chọn ASTRIX'}
+        </h1>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-          Mã đơn hàng của bạn là <strong className="text-[var(--text-primary)]">{activeCode}</strong>. Studio sẽ gửi ảnh thành phẩm qua Zalo để bạn duyệt trước khi giao hàng.
+          {en ? (
+            <>
+              Your order ID is <strong className="text-[var(--text-primary)]">{activeCode}</strong>. Our studio will send real finished photos via Zalo for your approval before shipping.
+            </>
+          ) : (
+            <>
+              Mã đơn hàng của bạn là <strong className="text-[var(--text-primary)]">{activeCode}</strong>. Studio sẽ gửi ảnh thành phẩm qua Zalo để bạn duyệt trước khi giao hàng.
+            </>
+          )}
         </p>
 
         {order && (
           <div className="text-left p-4 bg-[var(--bg-page)] border border-[var(--border-soft)] text-xs space-y-2">
-            <div><strong>Người nhận:</strong> {order.fullName} - {order.phone}</div>
-            <div><strong>Địa chỉ:</strong> {order.address}</div>
+            <div><strong>{en ? 'Recipient:' : 'Người nhận:'}</strong> {order.fullName} - {order.phone}</div>
+            <div><strong>{en ? 'Address:' : 'Địa chỉ:'}</strong> {order.address}</div>
             {order.note && (
               <div>
-                <strong>Lời nhắn thiệp viết tay:</strong>
+                <strong>{en ? 'Gift Card Note:' : 'Lời nhắn thiệp viết tay:'}</strong>
                 <div className="mt-1 p-2.5 bg-[var(--bg-card)] border border-[var(--border-soft)] whitespace-pre-wrap leading-relaxed">
                   {order.note}
                 </div>
               </div>
             )}
-            <div><strong>Thanh toán:</strong> {isVietQR ? 'Chuyển khoản ngân hàng (VietQR)' : 'Thanh toán khi nhận hàng (COD)'}</div>
+            <div>
+              <strong>{en ? 'Payment:' : 'Thanh toán:'}</strong>{' '}
+              {isVietQR ? (en ? 'Bank Transfer (VietQR / PayOS)' : 'Chuyển khoản ngân hàng (VietQR)') : en ? 'Cash on Delivery (COD)' : 'Thanh toán khi nhận hàng (COD)'}
+            </div>
             {Array.isArray(order.items) && order.items.length > 0 && (
               <div className="pt-2 border-t border-[var(--border-soft)] space-y-1">
-                <strong>Sản phẩm đã đặt:</strong>
+                <strong>{en ? 'Items:' : 'Sản phẩm đã đặt:'}</strong>
                 {order.items.map((it, idx) => (
                   <div key={it.cartKey || `${it.id}-${idx}`} className="flex justify-between text-[11px] text-[var(--text-secondary)]">
                     <span>{it.name} ({it.size}) × {it.qty}</span>
@@ -121,7 +136,7 @@ function OrderDoneContent() {
               </div>
             )}
             <div className="pt-1 border-t border-[var(--border-soft)]">
-              <strong>Tổng đơn:</strong> <span className="price-text">{formatVND(order.total)}</span>
+              <strong>{en ? 'Total:' : 'Tổng đơn:'}</strong> <span className="price-text">{formatVND(order.total)}</span>
             </div>
           </div>
         )}
@@ -130,15 +145,15 @@ function OrderDoneContent() {
           <div className="text-left p-5 bg-[var(--bg-elevated)] border border-[var(--accent-warm)] text-xs space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                Thanh toán VietQR
+                {en ? 'PayOS Bank Transfer' : 'Thanh toán VietQR'}
               </div>
               {paymentInfo?.paymentStatus === 'paid' ? (
                 <span className="px-2.5 py-0.5 bg-emerald-700 text-white text-[10px] font-bold uppercase">
-                  Đã thanh toán
+                  {en ? 'Paid' : 'Đã thanh toán'}
                 </span>
               ) : (
                 <span className="px-2.5 py-0.5 bg-[var(--bg-card)] border border-[var(--border-soft)] text-[10px] font-semibold uppercase">
-                  Chờ chuyển khoản
+                  {en ? 'Awaiting payment' : 'Chờ chuyển khoản'}
                 </span>
               )}
             </div>
@@ -154,13 +169,13 @@ function OrderDoneContent() {
                 </div>
               )}
               <div className={`${paymentInfo?.mode === 'vietqr_static' && paymentInfo?.qrImageUrl && paymentInfo.paymentStatus !== 'paid' ? 'sm:col-span-7' : 'sm:col-span-12'} space-y-1.5`}>
-                <div><strong>Ngân hàng:</strong> {paymentInfo?.bankInfo?.bankId || 'MB'}</div>
+                <div><strong>{en ? 'Bank:' : 'Ngân hàng:'}</strong> {paymentInfo?.bankInfo?.bankId || 'MB'}</div>
                 <div>
-                  <strong>Số tài khoản:</strong> {paymentInfo?.bankInfo?.accountNo || '0786398998'} ·{' '}
-                  <strong>Chủ TK:</strong> {paymentInfo?.bankInfo?.accountName || 'DO DUC ANH KHOI'}
+                  <strong>{en ? 'Account No:' : 'Số tài khoản:'}</strong> {paymentInfo?.bankInfo?.accountNo || '0786398998'} -{' '}
+                  <strong>{en ? 'Account Name:' : 'Chủ TK:'}</strong> {paymentInfo?.bankInfo?.accountName || 'DO DUC ANH KHOI'}
                 </div>
-                <div><strong>Số tiền:</strong> <strong className="text-[var(--accent-warm)]">{formatVND(order.total)}</strong></div>
-                <div><strong>Nội dung CK:</strong> <strong>{paymentInfo?.transferContent || `ASTRIX ${activeCode}`}</strong></div>
+                <div><strong>{en ? 'Amount:' : 'Số tiền:'}</strong> <strong className="text-[var(--accent-warm)]">{formatVND(order.total)}</strong></div>
+                <div><strong>{en ? 'Transfer Note:' : 'Nội dung CK:'}</strong> <strong>{paymentInfo?.transferContent || `ASTRIX ${activeCode}`}</strong></div>
                 {paymentInfo?.checkoutUrl && paymentInfo.paymentStatus !== 'paid' && (
                   <div className="pt-2">
                     <a
@@ -169,7 +184,7 @@ function OrderDoneContent() {
                       rel="noreferrer"
                       className="btn-solid inline-flex"
                     >
-                      Mở cổng thanh toán PayOS →
+                      {en ? 'Open PayOS Payment Gateway →' : 'Mở cổng thanh toán PayOS →'}
                     </a>
                   </div>
                 )}
@@ -177,14 +192,16 @@ function OrderDoneContent() {
             </div>
 
             <p className="text-[11px] text-[var(--text-secondary)] pt-1">
-              Hệ thống tự động cập nhật trạng thái khi nhận được chuyển khoản. Nếu cần hỗ trợ gấp, nhắn Zalo 0786 398 998.
+              {en
+                ? 'Status updates automatically once your transfer is received. For urgent support, message Zalo 0786 398 998.'
+                : 'Hệ thống tự động cập nhật trạng thái khi nhận được chuyển khoản. Nếu cần hỗ trợ gấp, nhắn Zalo 0786 398 998.'}
             </p>
           </div>
         )}
 
         <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <Link href={`/orders?code=${encodeURIComponent(activeCode)}`} className="btn-solid">Theo dõi đơn hàng</Link>
-          <Link href="/shop" className="btn-outline">Tiếp tục mua sắm</Link>
+          <Link href={`/orders?code=${encodeURIComponent(activeCode)}`} className="btn-solid">{en ? 'Track Order' : 'Theo dõi đơn hàng'}</Link>
+          <Link href="/shop" className="btn-outline">{en ? 'Continue Shopping' : 'Tiếp tục mua sắm'}</Link>
         </div>
       </div>
     </div>

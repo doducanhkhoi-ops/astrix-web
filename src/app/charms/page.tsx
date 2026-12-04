@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ASTRIX_CHARMS, AstrixCharm, MAX_CHARMS_LIMIT, formatVND } from '@/data/catalog';
 import { useStore } from '@/context/store-context';
+import { getCharmMeaning, getCharmName } from '@/lib/i18n';
 
 export default function CharmsPage() {
   const { addToCart, showToast, lang } = useStore();
@@ -90,7 +91,7 @@ export default function CharmsPage() {
           ))}
         </div>
         <span className="text-xs text-[var(--text-secondary)]">
-          Đã chọn {selectedIds.length}/{MAX_CHARMS_LIMIT} charm
+          {en ? `Selected ${selectedIds.length}/${MAX_CHARMS_LIMIT} charms` : `Đã chọn ${selectedIds.length}/${MAX_CHARMS_LIMIT} charm`}
         </span>
       </div>
 
@@ -120,15 +121,17 @@ export default function CharmsPage() {
 
                 <div className="p-5 space-y-2">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">{charm.name}</h2>
+                    <h2 className="font-display text-2xl font-semibold text-[var(--text-primary)]">{getCharmName(charm, lang)}</h2>
                     <span className="font-display text-xl font-semibold text-[var(--text-primary)] tabular-nums">
                       {formatVND(charm.price)}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{charm.meaning}</p>
-                  <p className="text-[11px] text-[var(--accent-muted)] pt-1 border-t border-[var(--border-soft)]">
-                    <strong>Gợi ý:</strong> {charm.pairingTip}
-                  </p>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{getCharmMeaning(charm, lang)}</p>
+                  {!en && (
+                    <p className="text-[11px] text-[var(--accent-muted)] pt-1 border-t border-[var(--border-soft)]">
+                      <strong>Gợi ý:</strong> {charm.pairingTip}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -138,7 +141,7 @@ export default function CharmsPage() {
                   onClick={() => toggleSelect(charm.id)}
                   className={`flex-1 ${isSelected ? 'btn-solid' : 'btn-outline'}`}
                 >
-                  {isSelected ? 'Đã chọn phối' : 'Chọn phối'}
+                  {isSelected ? (en ? 'Selected' : 'Đã chọn phối') : en ? 'Select for Studio' : 'Chọn phối'}
                 </button>
                 <button
                   type="button"
@@ -148,7 +151,7 @@ export default function CharmsPage() {
                         cartKey: `charm-single|${charm.id}`,
                         id: charm.id,
                         sku: charm.id.toUpperCase(),
-                        name: charm.name,
+                        name: getCharmName(charm, lang),
                         price: charm.price,
                         image: charm.image,
                         material: 'Bạc 925',
@@ -162,7 +165,7 @@ export default function CharmsPage() {
                   }
                   className="btn-solid px-5"
                 >
-                  Mua
+                  {en ? 'Buy' : 'Mua'}
                 </button>
               </div>
             </article>
@@ -174,9 +177,12 @@ export default function CharmsPage() {
       {selectedIds.length > 0 && (
         <div className="sticky bottom-20 sm:bottom-4 z-30 bg-[var(--accent-warm)] text-[#fffdf9] px-5 py-3.5 sm:mr-20 flex flex-wrap items-center justify-between gap-3 shadow-lg morph-enter">
           <div className="text-xs">
-            <strong>Đã chọn {selectedIds.length}/{MAX_CHARMS_LIMIT} charm:</strong>{' '}
+            <strong>{en ? `Selected ${selectedIds.length}/${MAX_CHARMS_LIMIT} charms:` : `Đã chọn ${selectedIds.length}/${MAX_CHARMS_LIMIT} charm:`}</strong>{' '}
             {selectedIds
-              .map((id) => ASTRIX_CHARMS.find((c) => c.id === id)?.name)
+              .map((id) => {
+                const found = ASTRIX_CHARMS.find((c) => c.id === id);
+                return found ? getCharmName(found, lang) : '';
+              })
               .filter(Boolean)
               .join(' - ')}
           </div>
@@ -186,7 +192,7 @@ export default function CharmsPage() {
               onClick={() => setSelectedIds([])}
               className="px-3 py-1.5 text-xs border border-[#fffdf9]/35 hover:bg-[#fffdf9]/10"
             >
-              Bỏ chọn
+              {en ? 'Clear' : 'Bỏ chọn'}
             </button>
             <Link
               href={`/studio?charms=${selectedIds.join(',')}`}

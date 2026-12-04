@@ -39,6 +39,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 
     const updated = await updateProductRecord(id, {
       name: patch.name !== undefined ? patch.name.trim() : cur.name,
+      nameEn: patch.nameEn !== undefined ? patch.nameEn.trim() || undefined : cur.nameEn,
       category: nextCat,
       categoryLabel: CATEGORY_LABELS[nextCat],
       price: nextPrice,
@@ -50,6 +51,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       active: patch.active !== undefined ? Boolean(patch.active) : cur.active,
       badge: patch.badge !== undefined ? patch.badge.trim() : cur.badge,
       shortDesc: patch.shortDesc !== undefined ? patch.shortDesc.trim() : cur.shortDesc,
+      shortDescEn: patch.shortDescEn !== undefined ? patch.shortDescEn.trim() || undefined : cur.shortDescEn,
       craftNote: patch.craftNote !== undefined ? patch.craftNote.trim() : cur.craftNote,
       image: patch.image !== undefined && patch.image.trim() ? patch.image.trim() : cur.image,
       hoverImage: patch.hoverImage !== undefined && patch.hoverImage.trim() ? patch.hoverImage.trim() : cur.hoverImage,

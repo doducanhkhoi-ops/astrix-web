@@ -4,8 +4,10 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ASTRIX_CHARMS, ASTRIX_PRODUCTS, AstrixProduct, formatVND } from '@/data/catalog';
 import { useStore } from '@/context/store-context';
+import { AstrixLogo } from '@/components/astrix-logo';
 import { QuickCustomizeModal } from '@/components/quick-customize-modal';
 import { AdminProductEditorModal } from '@/components/admin-storefront-controls';
+import { getCharmName, getProductDesc, getProductName, localizeBadge, localizeCategory } from '@/lib/i18n';
 
 const CRAFT_STAGES_EN = [
   {
@@ -264,13 +266,13 @@ export default function HomePage() {
       <section className="lg:hidden border-b border-[var(--border-soft)] bg-[var(--bg-card)] py-3">
         <div className="astrix-container flex flex-wrap gap-2">
           {[
-            { label: 'Tất cả', href: '/shop' },
-            { label: 'Vòng cổ', href: '/shop?cat=necklaces' },
-            { label: 'Vòng tay', href: '/shop?cat=bracelets' },
-            { label: 'Nhẫn', href: '/shop?cat=rings' },
-            { label: 'Khuyên tai', href: '/shop?cat=earrings' },
-            { label: 'Theo bộ', href: '/shop?cat=sets' },
-            { label: 'Đá & Charm', href: '/charms' }
+            { label: en ? 'All' : 'Tất cả', href: '/shop' },
+            { label: en ? 'Necklaces' : 'Vòng cổ', href: '/shop?cat=necklaces' },
+            { label: en ? 'Bracelets' : 'Vòng tay', href: '/shop?cat=bracelets' },
+            { label: en ? 'Rings' : 'Nhẫn', href: '/shop?cat=rings' },
+            { label: en ? 'Earrings' : 'Khuyên tai', href: '/shop?cat=earrings' },
+            { label: en ? 'Sets' : 'Theo bộ', href: '/shop?cat=sets' },
+            { label: en ? 'Stones & Charms' : 'Đá & Charm', href: '/charms' }
           ].map((c) => (
             <Link
               key={c.label}
@@ -288,13 +290,13 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b border-[var(--border-soft)] pb-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <p className="eyebrow">Bộ sưu tập nổi bật</p>
+              <p className="eyebrow">{en ? 'Featured Collection' : 'Bộ sưu tập nổi bật'}</p>
               <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] badge-sale">
-                Giảm đến 20%
+                {en ? 'Up to 20% off' : 'Giảm đến 20%'}
               </span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1.5 text-[var(--text-primary)]">
-              Thiết kế được chọn nhiều nhất
+              {en ? 'Most Loved Designs' : 'Thiết kế được chọn nhiều nhất'}
             </h2>
           </div>
           <div className="flex items-center gap-3">
@@ -304,11 +306,11 @@ export default function HomePage() {
                 onClick={() => setAdminModal({ open: true, mode: 'create' })}
                 className="btn-solid px-3.5 py-2 text-[11px]"
               >
-                + Thêm sản phẩm
+                + {en ? 'Add product' : 'Thêm sản phẩm'}
               </button>
             )}
             <Link href="/shop" className="text-xs font-bold uppercase tracking-widest text-[var(--accent-warm)] hover:underline">
-              Xem tất cả →
+              {en ? 'View all →' : 'Xem tất cả →'}
             </Link>
           </div>
         </div>
@@ -330,12 +332,12 @@ export default function HomePage() {
                     <span
                       className={`absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${getBadgeStyle(product.badge)}`}
                     >
-                      {product.badge}
+                      {localizeBadge(lang, product.badge)}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleWishlist(product.id)}
-                      aria-label="Lưu yêu thích"
+                      aria-label={en ? 'Save to wishlist' : 'Lưu yêu thích'}
                       className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[#fffdf9]/95 border border-[var(--border-soft)]"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? '#2c2520' : 'none'} stroke="#1f1b18" strokeWidth="1.7">
@@ -347,7 +349,7 @@ export default function HomePage() {
                   <div className="p-3 sm:p-4 space-y-1">
                     <div className="flex items-center justify-between gap-2 text-[10px]">
                       <span className="font-bold uppercase tracking-wider text-[var(--accent-muted)] truncate">
-                        {product.categoryLabel}
+                        {localizeCategory(lang, product.category, product.categoryLabel)}
                       </span>
                       <span className="shrink-0 font-semibold text-[#8c6239] tabular-nums">
                         ★ {(product.rating ?? 4.9).toFixed(1)} ({product.reviewCount ?? 12})
@@ -355,7 +357,7 @@ export default function HomePage() {
                     </div>
                     <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-snug line-clamp-2">
                       <Link href={`/product?id=${product.id}`} className="hover:underline">
-                        {product.name}
+                        {getProductName(product, lang)}
                       </Link>
                     </h3>
                   </div>
@@ -378,14 +380,14 @@ export default function HomePage() {
                   </div>
                   {typeof product.stock === 'number' && product.stock <= 0 ? (
                     <span className="btn-solid w-full sm:w-auto px-3 sm:px-4 py-1.5 text-[11px] shrink-0 opacity-50 cursor-not-allowed">
-                      Tạm hết hàng
+                      {en ? 'Out of stock' : 'Tạm hết hàng'}
                     </span>
                   ) : (
                     <Link
                       href={`/product?id=${product.id}`}
                       className="btn-solid w-full sm:w-auto px-3 sm:px-4 py-1.5 text-[11px] shrink-0"
                     >
-                      Chọn mua
+                      {en ? 'Select' : 'Chọn mua'}
                     </Link>
                   )}
                 </div>
@@ -417,12 +419,14 @@ export default function HomePage() {
             }`}
           >
             <div className="space-y-2.5 max-w-lg min-w-0">
-              <p className="eyebrow">Thiết kế cá nhân hóa</p>
+              <p className="eyebrow">{en ? 'Custom Design' : 'Thiết kế cá nhân hóa'}</p>
               <h3 className="font-display text-2xl sm:text-3xl font-bold leading-snug text-[var(--text-primary)]">
-                Tự phối vòng đá của riêng bạn
+                {en ? 'Build your own stone bracelet' : 'Tự phối vòng đá của riêng bạn'}
               </h3>
               <p className="text-[13px] font-normal text-[var(--text-secondary)] leading-relaxed">
-                Chọn mẫu nền bạc 925, thêm charm đá tự nhiên và khắc tên miễn phí trên mô hình 3D xoay 360°.
+                {en
+                  ? 'Pick a 925 sterling silver base, add natural stone charms, and preview free engraving on a 360° 3D model.'
+                  : 'Chọn mẫu nền bạc 925, thêm charm đá tự nhiên và khắc tên miễn phí trên mô hình 3D xoay 360°.'}
               </p>
             </div>
             <div className={`space-y-3 min-w-0 ${isWideStudioCard ? 'lg:min-w-[230px]' : ''}`}>
@@ -431,14 +435,14 @@ export default function HomePage() {
                   <img
                     key={c.id}
                     src={c.image}
-                    alt={c.name}
+                    alt={getCharmName(c, lang)}
                     className="w-7 h-7 rounded-full object-cover border border-[var(--border-soft)]"
-                    title={c.name}
+                    title={getCharmName(c, lang)}
                   />
                 ))}
               </div>
               <Link href="/studio" className="btn-solid w-full px-4 py-2.5 text-[11px]">
-                Mở Studio 3D →
+                {en ? 'Open 3D Studio →' : 'Mở Studio 3D →'}
               </Link>
             </div>
           </article>
@@ -451,17 +455,17 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b border-[var(--border-soft)] pb-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <p className="eyebrow">Danh mục mới - 650.000đ - 1.500.000đ</p>
+                <p className="eyebrow">{en ? 'Curated Sets - 650,000đ - 1,500,000đ' : 'Danh mục mới - 650.000đ - 1.500.000đ'}</p>
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-[var(--accent-warm)] text-[#fffdf9]">
-                  Quà tặng đồng bộ
+                  {en ? 'Gift Sets' : 'Quà tặng đồng bộ'}
                 </span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1.5 text-[var(--text-primary)]">
-                Trang sức theo bộ
+                {en ? 'Jewelry Sets' : 'Trang sức theo bộ'}
               </h2>
             </div>
             <Link href="/shop?cat=sets" className="text-xs font-bold uppercase tracking-widest text-[var(--accent-warm)] hover:underline">
-              Xem tất cả Bộ Quà →
+              {en ? 'View all Gift Sets →' : 'Xem tất cả Bộ Quà →'}
             </Link>
           </div>
 
@@ -478,20 +482,24 @@ export default function HomePage() {
                       <img src={product.hoverImage || product.image} alt={`${product.name} chi tiết`} className="img-hover" />
                     </Link>
                     <span className={`absolute top-2 left-2 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${getBadgeStyle(product.badge)}`}>
-                      {product.badge}
+                      {localizeBadge(lang, product.badge)}
                     </span>
                   </div>
                   <div className="p-3 space-y-1">
                     <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-muted)]">
-                      Bộ quà Bạc 925
+                      {en ? '925 Silver Gift Set' : 'Bộ quà Bạc 925'}
                     </div>
                     <h3 className="font-display text-sm sm:text-base font-bold leading-snug line-clamp-2 text-[var(--text-primary)]">
                       <Link href={`/product?id=${product.id}`} className="hover:underline">
-                        {product.name}
+                        {getProductName(product, lang)}
                       </Link>
                     </h3>
                     <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2">
-                      {product.setItems ? `${product.setItems.length} món đồng bộ` : product.shortDesc}
+                      {product.setItems
+                        ? en
+                          ? `${product.setItems.length} matched pieces`
+                          : `${product.setItems.length} món đồng bộ`
+                        : getProductDesc(product, lang)}
                     </p>
                   </div>
                 </div>
@@ -505,7 +513,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <Link href={`/product?id=${product.id}`} className="btn-solid w-full px-3 py-1.5 text-[11px]">
-                    Chọn mua
+                    {en ? 'Select' : 'Chọn mua'}
                   </Link>
                 </div>
               </article>
@@ -519,14 +527,14 @@ export default function HomePage() {
         <div className="astrix-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <p className="eyebrow">Cách ASTRIX làm trang sức</p>
+              <p className="eyebrow">{en ? 'How ASTRIX crafts jewelry' : 'Cách ASTRIX làm trang sức'}</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] mt-1">
-                Quy trình chế tác thủ công
+                {en ? 'Handcrafted Process' : 'Quy trình chế tác thủ công'}
               </h2>
             </div>
 
             <div className="divide-y divide-[var(--border-soft)] border-t border-b border-[var(--border-soft)]">
-              {CRAFT_STAGES.map((stage, idx) => {
+              {craftStages.map((stage, idx) => {
                 const isActive = idx === activeCraftIdx;
                 return (
                   <button
@@ -560,7 +568,7 @@ export default function HomePage() {
                 <img src={activeCraft.image} alt={activeCraft.tab} className="w-full h-full object-cover" />
               </div>
               <div className="sm:col-span-6 space-y-4">
-                <span className="eyebrow">Bước {activeCraft.num}</span>
+                <span className="eyebrow">{en ? `Step ${activeCraft.num}` : `Bước ${activeCraft.num}`}</span>
                 <h3 className="font-display text-2xl font-bold leading-snug text-[var(--text-primary)]">
                   {activeCraft.title}
                 </h3>
@@ -581,13 +589,13 @@ export default function HomePage() {
         <section className="astrix-container py-14 sm:py-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b border-[var(--border-soft)] pb-4">
             <div>
-              <p className="eyebrow">Phản hồi thực tế</p>
+              <p className="eyebrow">{en ? 'Verified Feedback' : 'Phản hồi thực tế'}</p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1 text-[var(--text-primary)]">
-                Cảm nhận từ khách hàng ASTRIX
+                {en ? 'From ASTRIX Customers' : 'Cảm nhận từ khách hàng ASTRIX'}
               </h2>
             </div>
             <Link href="/shop" className="text-xs font-bold uppercase tracking-widest text-[var(--accent-warm)] hover:underline">
-              Xem tất cả sản phẩm →
+              {en ? 'View all products →' : 'Xem tất cả sản phẩm →'}
             </Link>
           </div>
 
@@ -604,7 +612,7 @@ export default function HomePage() {
                       <span className="font-bold tracking-wider text-[#8c6239]">
                         {'★'.repeat(ratingVal)}{'☆'.repeat(5 - ratingVal)}
                       </span>
-                      <span className="text-[11px] text-[var(--text-secondary)]">Đã mua hàng</span>
+                      <span className="text-[11px] text-[var(--text-secondary)]">{en ? 'Verified buyer' : 'Đã mua hàng'}</span>
                     </div>
                     <p className="text-sm font-normal text-[var(--text-primary)] leading-relaxed">
                       &ldquo;{rev.message}&rdquo;
@@ -623,7 +631,7 @@ export default function HomePage() {
                         href={`/product?id=${rev.productId}#reviews`}
                         className="text-[11px] font-medium text-[var(--accent-warm)] hover:underline truncate"
                       >
-                        {rev.productName || 'Xem sản phẩm'} →
+                        {rev.productName || (en ? 'View product' : 'Xem sản phẩm')} →
                       </Link>
                     ) : null}
                   </div>
@@ -639,37 +647,49 @@ export default function HomePage() {
         <div className="astrix-container grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-5 space-y-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#d2beaa]">
-              Cam kết từ xưởng ASTRIX
+              {en ? 'ASTRIX Studio Promise' : 'Cam kết từ xưởng ASTRIX'}
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#fffdf9] leading-tight">
-              Bạc 925 nguyên khối, gửi ảnh thật qua Zalo trước khi giao
+              {en
+                ? 'Solid 925 sterling silver, with real Zalo photos before delivery'
+                : 'Bạc 925 nguyên khối, gửi ảnh thật qua Zalo trước khi giao'}
             </h2>
             <p className="text-[13px] sm:text-sm font-normal text-[#d8cdc1] leading-relaxed">
-              Thợ kiểm tra kỹ từng mối nối, khóa cài và gửi ảnh thật qua Zalo trước khi đóng hộp.
+              {en
+                ? 'Our silversmiths inspect every link and clasp, then send real photos via Zalo before boxing your order.'
+                : 'Thợ kiểm tra kỹ từng mối nối, khóa cài và gửi ảnh thật qua Zalo trước khi đóng hộp.'}
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/shop"
                 className="inline-flex items-center justify-center px-6 py-3 bg-[#f7f3eb] text-[#1f1b18] text-xs font-bold uppercase tracking-[0.1em] rounded-[2px] hover:bg-[#fffdf9] transition-colors"
               >
-                Xem bộ sưu tập
+                {en ? 'Explore Collection' : 'Xem bộ sưu tập'}
               </Link>
               <Link
                 href="/story#bao-hanh"
                 className="inline-flex items-center justify-center px-6 py-3 border border-[#6e5d51] text-[#f7f3eb] text-xs font-semibold uppercase tracking-[0.1em] rounded-[2px] hover:border-[#f7f3eb] hover:bg-[#2c2520] transition-colors"
               >
-                Chính sách bảo hành
+                {en ? 'Warranty Policy' : 'Chính sách bảo hành'}
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-7 divide-y divide-[#3a312b] border-t border-b border-[#3a312b]">
-            {[
-              { num: '01', title: 'Bạc 925 chuẩn tuổi', desc: 'An toàn cho da nhạy cảm, hỗ trợ đánh bóng và làm sáng miễn phí trọn đời.' },
-              { num: '02', title: 'Đá tự nhiên nguyên bản', desc: 'Chọn tay từng hạt đá và xà cừ, giữ nguyên vân và sắc độ tự nhiên.' },
-              { num: '03', title: 'Chỉnh size miễn phí 7 ngày', desc: 'Hỗ trợ nới hoặc thu gọn size nếu vòng chưa vừa tay sau khi nhận.' },
-              { num: '04', title: 'Miễn phí giao hàng từ 600.000đ', desc: 'Đóng hộp nhung kèm khăn lau bạc chuyên dụng và thiệp viết tay.' }
-            ].map((item) => (
+            {(en
+              ? [
+                  { num: '01', title: 'Certified 925 Sterling Silver', desc: 'Safe for sensitive skin, with complimentary lifetime polishing and brightening.' },
+                  { num: '02', title: 'Genuine Natural Stones', desc: 'Hand-selected stones and mother of pearl, keeping natural veining and color.' },
+                  { num: '03', title: '7-Day Free Resizing', desc: 'Free sizing adjustment if your piece does not fit comfortably after delivery.' },
+                  { num: '04', title: 'Free Shipping from 600,000đ', desc: 'Packed in a velvet box with a silver polishing cloth and handwritten card.' }
+                ]
+              : [
+                  { num: '01', title: 'Bạc 925 chuẩn tuổi', desc: 'An toàn cho da nhạy cảm, hỗ trợ đánh bóng và làm sáng miễn phí trọn đời.' },
+                  { num: '02', title: 'Đá tự nhiên nguyên bản', desc: 'Chọn tay từng hạt đá và xà cừ, giữ nguyên vân và sắc độ tự nhiên.' },
+                  { num: '03', title: 'Chỉnh size miễn phí 7 ngày', desc: 'Hỗ trợ nới hoặc thu gọn size nếu vòng chưa vừa tay sau khi nhận.' },
+                  { num: '04', title: 'Miễn phí giao hàng từ 600.000đ', desc: 'Đóng hộp nhung kèm khăn lau bạc chuyên dụng và thiệp viết tay.' }
+                ]
+            ).map((item) => (
               <div key={item.num} className="py-4 sm:py-5 flex items-baseline gap-5">
                 <span className="text-xs font-semibold tracking-widest text-[#b8a593] shrink-0">{item.num}</span>
                 <div className="space-y-1">

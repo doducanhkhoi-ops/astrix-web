@@ -201,7 +201,7 @@ export function SiteOverlays() {
 
             {savedBuilds.length > 0 && (
               <div className="pt-2 border-t border-[var(--border-soft)] space-y-2.5">
-                <p className="eyebrow">Mẫu phối Studio đã lưu ({savedBuilds.length})</p>
+                <p className="eyebrow">{en ? `Saved Studio Builds (${savedBuilds.length})` : `Mẫu phối Studio đã lưu (${savedBuilds.length})`}</p>
                 {savedBuilds.map((b) => (
                   <div key={b.id} className="p-3 border border-[var(--border-soft)] bg-[var(--bg-elevated)] space-y-1.5">
                     <div className="flex justify-between text-xs font-semibold">
@@ -209,7 +209,7 @@ export function SiteOverlays() {
                       <span>{formatVND(b.totalPrice)}</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-secondary)]">
-                      {b.material} - {b.charmIds.length} charm {b.engraving ? `· Khắc "${b.engraving}"` : ''}
+                      {b.material} - {b.charmIds.length} charm {b.engraving ? `- ${en ? 'Engraving' : 'Khắc'} "${b.engraving}"` : ''}
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <Link
@@ -217,10 +217,10 @@ export function SiteOverlays() {
                         onClick={closeOverlays}
                         className="text-[11px] font-semibold text-[var(--accent-warm)] underline"
                       >
-                        Mở lại trên Studio →
+                        {en ? 'Reopen in Studio →' : 'Mở lại trên Studio →'}
                       </Link>
                       <button type="button" onClick={() => removeSavedBuild(b.id)} className="text-[11px] text-[var(--text-secondary)]">
-                        Xóa
+                        {en ? 'Remove' : 'Xóa'}
                       </button>
                     </div>
                   </div>
@@ -235,7 +235,7 @@ export function SiteOverlays() {
       {activeOverlay === 'cart' && (
         <aside className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[var(--bg-page)] border-l border-[var(--border-soft)] flex flex-col morph-enter">
           <div className="px-6 py-4 border-b border-[var(--border-soft)] flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold">Giỏ hàng của bạn</h2>
+            <h2 className="font-display text-xl font-semibold">{en ? 'Your Cart' : 'Giỏ hàng của bạn'}</h2>
             <button type="button" onClick={closeOverlays} className="text-lg px-2">×</button>
           </div>
 
@@ -243,8 +243,10 @@ export function SiteOverlays() {
             <div className="flex justify-between text-[11px] mb-1.5">
               <span>
                 {freeshipRemaining === 0
-                  ? 'Đơn hàng đã được miễn phí giao hàng'
-                  : `Mua thêm ${formatVND(freeshipRemaining)} để được miễn phí giao hàng (từ ${formatVND(FREESHIP_THRESHOLD)})`}
+                  ? en ? 'Your order qualifies for free shipping' : 'Đơn hàng đã được miễn phí giao hàng'
+                  : en
+                    ? `Add ${formatVND(freeshipRemaining)} more for free shipping (from ${formatVND(FREESHIP_THRESHOLD)})`
+                    : `Mua thêm ${formatVND(freeshipRemaining)} để được miễn phí giao hàng (từ ${formatVND(FREESHIP_THRESHOLD)})`}
               </span>
               <span className="font-semibold">{freeshipProgress}%</span>
             </div>
@@ -260,7 +262,7 @@ export function SiteOverlays() {
                 onClick={closeOverlays}
                 className="inline-block mt-1.5 text-[11px] font-semibold text-[var(--accent-warm)] hover:underline"
               >
-                Chọn thêm sản phẩm hoặc charm →
+                {en ? 'Add more jewelry or charms →' : 'Chọn thêm sản phẩm hoặc charm →'}
               </Link>
             )}
           </div>
@@ -268,13 +270,13 @@ export function SiteOverlays() {
           <div className="flex-1 overflow-y-auto p-5 space-y-3">
             {cart.length === 0 ? (
               <div className="text-center py-12 space-y-4">
-                <p className="text-xs text-[var(--text-secondary)]">Giỏ hàng của bạn đang trống.</p>
+                <p className="text-xs text-[var(--text-secondary)]">{en ? 'Your cart is empty.' : 'Giỏ hàng của bạn đang trống.'}</p>
                 <div className="flex flex-col items-center gap-2">
                   <Link href="/shop" onClick={closeOverlays} className="btn-outline">
-                    Xem sản phẩm
+                    {en ? 'Explore Shop' : 'Xem sản phẩm'}
                   </Link>
                   <Link href="/orders" onClick={closeOverlays} className="text-xs font-semibold text-[var(--accent-warm)] underline">
-                    Tra cứu đơn hàng đã đặt →
+                    {en ? 'Track your orders →' : 'Tra cứu đơn hàng đã đặt →'}
                   </Link>
                 </div>
               </div>
@@ -317,15 +319,15 @@ export function SiteOverlays() {
             <div className="p-5 border-t border-[var(--border-soft)] bg-[var(--bg-card)] space-y-3">
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between text-[var(--text-secondary)]">
-                  <span>Tạm tính</span>
+                  <span>{en ? 'Subtotal' : 'Tạm tính'}</span>
                   <span>{formatVND(cartSubtotal)}</span>
                 </div>
                 <div className="flex justify-between text-[var(--text-secondary)]">
-                  <span>Phí giao hàng</span>
-                  <span>{shippingFee === 0 ? 'Miễn phí' : formatVND(shippingFee)}</span>
+                  <span>{en ? 'Shipping' : 'Phí giao hàng'}</span>
+                  <span>{shippingFee === 0 ? (en ? 'Free' : 'Miễn phí') : formatVND(shippingFee)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-semibold pt-1.5 border-t border-[var(--border-soft)]">
-                  <span>Tổng thanh toán</span>
+                  <span>{en ? 'Total' : 'Tổng thanh toán'}</span>
                   <span className="font-display text-lg">{formatVND(cartGrandTotal)}</span>
                 </div>
               </div>
@@ -334,14 +336,14 @@ export function SiteOverlays() {
                 onClick={closeOverlays}
                 className="btn-solid w-full text-center"
               >
-                Tiến hành đặt hàng
+                {en ? 'Proceed to Checkout' : 'Tiến hành đặt hàng'}
               </Link>
               <Link
                 href="/orders"
                 onClick={closeOverlays}
                 className="block text-center text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
               >
-                Theo dõi đơn hàng đã đặt →
+                {en ? 'Track placed orders →' : 'Theo dõi đơn hàng đã đặt →'}
               </Link>
             </div>
           )}
@@ -354,7 +356,7 @@ export function SiteOverlays() {
           <div className="pointer-events-auto w-full max-w-md bg-[var(--bg-page)] border border-[var(--border-soft)] p-6 space-y-5 morph-enter">
             <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">
               <h2 className="font-display text-2xl font-semibold">
-                {user ? 'Tài khoản ASTRIX' : 'Đăng nhập ASTRIX'}
+                {user ? (en ? 'ASTRIX Account' : 'Tài khoản ASTRIX') : en ? 'Sign in to ASTRIX' : 'Đăng nhập ASTRIX'}
               </h2>
               <button type="button" onClick={closeOverlays} className="text-lg px-2">×</button>
             </div>
@@ -365,11 +367,11 @@ export function SiteOverlays() {
                   <div className="font-semibold text-sm">{user.name}</div>
                   <div className="text-[var(--text-secondary)]">{user.email}</div>
                   <div className="text-[11px] text-[var(--accent-warm)] uppercase tracking-wider pt-1">
-                    {user.provider === 'google' ? 'Đăng nhập qua Google' : 'Tài khoản Email'}
+                    {user.provider === 'google' ? (en ? 'Signed in with Google' : 'Đăng nhập qua Google') : en ? 'Email Account' : 'Tài khoản Email'}
                   </div>
                 </div>
                 <button type="button" onClick={signOut} className="btn-outline w-full">
-                  Đăng xuất
+                  {en ? 'Sign out' : 'Đăng xuất'}
                 </button>
               </div>
             ) : (
@@ -391,7 +393,7 @@ export function SiteOverlays() {
                     <path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1Z"/>
                     <path fill="#EA4335" d="M12 4.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-5 6.7-5Z"/>
                   </svg>
-                  <span>Tiếp tục với Google</span>
+                  <span>{en ? 'Continue with Google' : 'Tiếp tục với Google'}</span>
                 </button>
 
                 {showLocalGoogleForm && !isSupabaseConfigured && (

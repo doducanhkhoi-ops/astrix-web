@@ -13,6 +13,40 @@ import {
 import { useStore } from '@/context/store-context';
 import { QuickCustomizeModal } from '@/components/quick-customize-modal';
 import { AdminProductEditorModal } from '@/components/admin-storefront-controls';
+import { getProductName, localizeBadge, localizeCategory } from '@/lib/i18n';
+
+const CATEGORY_COPY_EN: Record<'all' | CategoryId, { title: string; subtitle: string; breadcrumb: string }> = {
+  all: {
+    title: 'All ASTRIX Jewelry',
+    subtitle: 'Handcrafted 925 sterling silver jewelry paired with selected natural stones and mother of pearl.',
+    breadcrumb: 'Shop'
+  },
+  necklaces: {
+    title: '925 Silver Necklaces',
+    subtitle: 'Delicate chains that sit lightly on the collarbone, accented with natural stones.',
+    breadcrumb: 'Necklaces'
+  },
+  bracelets: {
+    title: 'Silver & Stone Bracelets',
+    subtitle: 'Handcrafted 925 sterling silver and natural stone bracelets, easy to wear solo or with charms.',
+    breadcrumb: 'Bracelets'
+  },
+  rings: {
+    title: 'Natural Stone Silver Rings',
+    subtitle: 'Smooth rounded everyday bands with 4 natural stone options and complimentary inner engraving.',
+    breadcrumb: 'Rings'
+  },
+  earrings: {
+    title: '925 Silver Earrings',
+    subtitle: 'Available as a single stud or a complete pair.',
+    breadcrumb: 'Earrings'
+  },
+  sets: {
+    title: '925 Silver Jewelry Sets',
+    subtitle: 'Matched natural stone and exclusive 925 silver gift sets, priced from 650,000đ to 1,500,000đ.',
+    breadcrumb: 'Jewelry Sets'
+  }
+};
 
 const CATEGORY_COPY: Record<'all' | CategoryId, { title: string; subtitle: string; breadcrumb: string }> = {
   all: {
@@ -133,7 +167,7 @@ function ShopContent() {
     return list;
   }, [liveProducts, validCat, queryParam, priceFilter, sortBy]);
 
-  const copy = CATEGORY_COPY[validCat];
+  const copy = (en ? CATEGORY_COPY_EN : CATEGORY_COPY)[validCat];
   const fillerSpanClass = getShopFillerSpan(filteredProducts.length);
   const isWideFiller = filteredProducts.length % 4 === 1 || filteredProducts.length % 4 === 2;
 
@@ -220,47 +254,51 @@ function ShopContent() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 py-3 px-4 bg-[var(--bg-card)] border border-[var(--border-soft)]">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-semibold mr-2 text-[var(--text-primary)]">{filteredProducts.length} sản phẩm</span>
+          <span className="font-semibold mr-2 text-[var(--text-primary)]">
+            {filteredProducts.length} {en ? 'products' : 'sản phẩm'}
+          </span>
 
-          <label htmlFor="shop-price-filter" className="sr-only">Lọc theo mức giá</label>
+          <label htmlFor="shop-price-filter" className="sr-only">{en ? 'Filter by price' : 'Lọc theo mức giá'}</label>
           <select
             id="shop-price-filter"
             value={priceFilter}
             onChange={(e) => setPriceFilter(e.target.value as 'all' | 'under450' | '450to550' | 'over550')}
             className="px-2.5 py-1.5 bg-[var(--bg-page)] border border-[var(--border-soft)] text-xs"
           >
-            <option value="all">Mọi mức giá</option>
-            <option value="under450">Dưới 450.000đ</option>
-            <option value="450to550">450.000đ - 550.000đ</option>
-            <option value="over550">Trên 550.000đ</option>
+            <option value="all">{en ? 'All prices' : 'Mọi mức giá'}</option>
+            <option value="under450">{en ? 'Under 450,000đ' : 'Dưới 450.000đ'}</option>
+            <option value="450to550">{en ? '450,000đ - 550,000đ' : '450.000đ - 550.000đ'}</option>
+            <option value="over550">{en ? 'Over 550,000đ' : 'Trên 550.000đ'}</option>
           </select>
 
           {(validCat !== 'all' || priceFilter !== 'all' || queryParam) && (
             <button type="button" onClick={resetAllFilters} className="text-[11px] font-semibold text-[var(--accent-warm)] underline ml-1">
-              Xóa bộ lọc
+              {en ? 'Clear filters' : 'Xóa bộ lọc'}
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="shop-sort-by" className="text-[var(--text-secondary)]">Sắp xếp:</label>
+          <label htmlFor="shop-sort-by" className="text-[var(--text-secondary)]">{en ? 'Sort:' : 'Sắp xếp:'}</label>
           <select
             id="shop-sort-by"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
             className="px-2.5 py-1.5 bg-[var(--bg-page)] border border-[var(--border-soft)] text-xs"
           >
-            <option value="featured">Nổi bật</option>
-            <option value="price-asc">Giá: Thấp đến Cao</option>
-            <option value="price-desc">Giá: Cao đến Thấp</option>
+            <option value="featured">{en ? 'Featured' : 'Nổi bật'}</option>
+            <option value="price-asc">{en ? 'Price: Low to High' : 'Giá: Thấp đến Cao'}</option>
+            <option value="price-desc">{en ? 'Price: High to Low' : 'Giá: Cao đến Thấp'}</option>
           </select>
         </div>
       </div>
 
       {filteredProducts.length === 0 ? (
         <div className="p-12 border border-[var(--border-soft)] bg-[var(--bg-card)] text-center space-y-4">
-          <p className="font-display text-2xl font-semibold">Không tìm thấy sản phẩm phù hợp.</p>
-          <button type="button" onClick={resetAllFilters} className="btn-solid">Xem tất cả</button>
+          <p className="font-display text-2xl font-semibold">
+            {en ? 'No matching products found.' : 'Không tìm thấy sản phẩm phù hợp.'}
+          </p>
+          <button type="button" onClick={resetAllFilters} className="btn-solid">{en ? 'View all' : 'Xem tất cả'}</button>
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 morph-enter">
@@ -280,12 +318,12 @@ function ShopContent() {
                     <span
                       className={`absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${getBadgeStyle(product.badge)}`}
                     >
-                      {product.badge}
+                      {localizeBadge(lang, product.badge)}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleWishlist(product.id)}
-                      aria-label="Lưu yêu thích"
+                      aria-label={en ? 'Save to wishlist' : 'Lưu yêu thích'}
                       className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[#fffdf9]/95 border border-[var(--border-soft)]"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? '#2c2520' : 'none'} stroke="#1f1b18" strokeWidth="1.7">
@@ -297,7 +335,7 @@ function ShopContent() {
                   <div className="p-3 sm:p-4 space-y-1">
                     <div className="flex items-center justify-between gap-2 text-[10px]">
                       <span className="font-bold uppercase tracking-wider text-[var(--accent-muted)] truncate">
-                        {product.categoryLabel}
+                        {localizeCategory(lang, product.category, product.categoryLabel)}
                       </span>
                       <span className="text-[#8c6239] font-semibold shrink-0 tabular-nums">
                         ★ {(product.rating ?? 4.9).toFixed(1)} ({product.reviewCount ?? 12})
@@ -305,7 +343,7 @@ function ShopContent() {
                     </div>
                     <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-snug line-clamp-2">
                       <Link href={`/product?id=${product.id}`} className="hover:underline">
-                        {product.name}
+                        {getProductName(product, lang)}
                       </Link>
                     </h2>
                   </div>
@@ -328,14 +366,14 @@ function ShopContent() {
                   </div>
                   {typeof product.stock === 'number' && product.stock <= 0 ? (
                     <span className="btn-solid w-full sm:w-auto px-3 sm:px-4 py-1.5 text-[11px] shrink-0 opacity-50 cursor-not-allowed">
-                      Tạm hết hàng
+                      {en ? 'Out of stock' : 'Tạm hết hàng'}
                     </span>
                   ) : (
                     <Link
                       href={`/product?id=${product.id}`}
                       className="btn-solid w-full sm:w-auto px-3 sm:px-4 py-1.5 text-[11px] shrink-0"
                     >
-                      Chọn mua
+                      {en ? 'Select' : 'Chọn mua'}
                     </Link>
                   )}
                 </div>
@@ -367,17 +405,19 @@ function ShopContent() {
               }`}
             >
               <div className="space-y-2 max-w-md">
-                <p className="eyebrow">Thiết kế theo ý thích</p>
+                <p className="eyebrow">{en ? 'Custom Design' : 'Thiết kế theo ý thích'}</p>
                 <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
-                  Tự phối trang sức bạc 925
+                  {en ? 'Customize your 925 silver piece' : 'Tự phối trang sức bạc 925'}
                 </h2>
                 <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                  Xem mô hình 3D xoay 360° và tự phối vòng tay đá tự nhiên hoặc charm bạc tại Studio.
+                  {en
+                    ? 'Preview a 360° 3D model and pair natural stones or silver charms in our Studio.'
+                    : 'Xem mô hình 3D xoay 360° và tự phối vòng tay đá tự nhiên hoặc charm bạc tại Studio.'}
                 </p>
               </div>
               <div className={`flex flex-col gap-2 ${isWideFiller ? 'lg:min-w-[210px]' : ''}`}>
-                <Link href="/studio" className="btn-solid w-full px-3 py-2 text-[11px]">Mở Studio 3D →</Link>
-                <Link href="/charms" className="btn-outline w-full px-3 py-2 text-[11px]">Khám phá Đá &amp; Charm</Link>
+                <Link href="/studio" className="btn-solid w-full px-3 py-2 text-[11px]">{en ? 'Open 3D Studio →' : 'Mở Studio 3D →'}</Link>
+                <Link href="/charms" className="btn-outline w-full px-3 py-2 text-[11px]">{en ? 'Explore Stones & Charms' : 'Khám phá Đá & Charm'}</Link>
               </div>
             </article>
           )}
@@ -387,7 +427,9 @@ function ShopContent() {
       {recentlyViewed.length > 0 && (
         <section className="pt-6 border-t border-[var(--border-soft)] space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">Sản phẩm bạn vừa xem</h2>
+            <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+              {en ? 'Recently Viewed' : 'Sản phẩm bạn vừa xem'}
+            </h2>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {recentlyViewed

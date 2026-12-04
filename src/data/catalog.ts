@@ -32,6 +32,7 @@ export interface AstrixProduct {
   id: string;
   sku: string;
   name: string;
+  nameEn?: string;
   category: CategoryId;
   categoryLabel: string;
   price: number;
@@ -45,6 +46,7 @@ export interface AstrixProduct {
   charmSupported: boolean;
   badge: string;
   shortDesc: string;
+  shortDescEn?: string;
   craftNote: string;
   stock?: number;
   active?: boolean;

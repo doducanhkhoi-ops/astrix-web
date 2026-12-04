@@ -26,7 +26,8 @@ interface AppliedVoucher {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, cartSubtotal, user, hydrated, openOverlay, updateCartQty, removeFromCart, clearCart, showToast } = useStore();
+  const { cart, cartSubtotal, user, hydrated, openOverlay, updateCartQty, removeFromCart, clearCart, showToast, lang } = useStore();
+  const en = lang === 'en';
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -195,18 +196,20 @@ export default function CheckoutPage() {
   };
 
   if (!hydrated) {
-    return <div className="astrix-container py-16 text-xs text-[var(--text-secondary)]">Đang tải thông tin giỏ hàng...</div>;
+    return <div className="astrix-container py-16 text-xs text-[var(--text-secondary)]">{en ? 'Loading your cart...' : 'Đang tải thông tin giỏ hàng...'}</div>;
   }
 
   if (cart.length === 0) {
     return (
       <div className="astrix-container py-16 text-center space-y-5">
-        <p className="eyebrow">Thanh toán ASTRIX</p>
-        <h1 className="font-display text-4xl font-semibold">Giỏ hàng của bạn đang trống</h1>
-        <p className="text-xs text-[var(--text-secondary)]">Hãy chọn sản phẩm bạc 925 hoặc tự phối trong Studio trước khi thanh toán.</p>
+        <p className="eyebrow">{en ? 'ASTRIX Checkout' : 'Thanh toán ASTRIX'}</p>
+        <h1 className="font-display text-4xl font-semibold">{en ? 'Your cart is empty' : 'Giỏ hàng của bạn đang trống'}</h1>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {en ? 'Pick a 925 silver piece or design your own in 3D Studio before checking out.' : 'Hãy chọn sản phẩm bạc 925 hoặc tự phối trong Studio trước khi thanh toán.'}
+        </p>
         <div className="flex justify-center gap-3">
-          <Link href="/shop" className="btn-solid">Xem sản phẩm</Link>
-          <Link href="/studio" className="btn-outline">Mở Studio 3D</Link>
+          <Link href="/shop" className="btn-solid">{en ? 'Explore Shop' : 'Xem sản phẩm'}</Link>
+          <Link href="/studio" className="btn-outline">{en ? 'Open 3D Studio' : 'Mở Studio 3D'}</Link>
         </div>
       </div>
     );
@@ -215,16 +218,18 @@ export default function CheckoutPage() {
   return (
     <div className="astrix-container py-10 space-y-8">
       <div className="border-b border-[var(--border-soft)] pb-4">
-        <p className="eyebrow">Hoàn tất đơn hàng</p>
-        <h1 className="font-display text-4xl font-semibold">Thanh toán &amp; Giao hàng</h1>
+        <p className="eyebrow">{en ? 'Complete Your Order' : 'Hoàn tất đơn hàng'}</p>
+        <h1 className="font-display text-4xl font-semibold">{en ? 'Checkout & Delivery' : 'Thanh toán & Giao hàng'}</h1>
       </div>
 
       {!user && (
         <div className="p-4 bg-[var(--bg-elevated)] border border-[var(--accent-warm)] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
-            <strong className="text-[var(--text-primary)]">Yêu cầu đăng nhập để thanh toán</strong>
+            <strong className="text-[var(--text-primary)]">{en ? 'Sign in required to checkout' : 'Yêu cầu đăng nhập để thanh toán'}</strong>
             <p className="text-[var(--text-secondary)] mt-0.5">
-              Vui lòng đăng nhập tài khoản Google hoặc Email để bảo vệ đơn hàng và theo dõi tiến độ chế tác.
+              {en
+                ? 'Please sign in with Google or Email to protect your order and track crafting updates.'
+                : 'Vui lòng đăng nhập tài khoản Google hoặc Email để bảo vệ đơn hàng và theo dõi tiến độ chế tác.'}
             </p>
           </div>
           <button
@@ -232,7 +237,7 @@ export default function CheckoutPage() {
             onClick={() => openOverlay('account')}
             className="btn-solid shrink-0"
           >
-            Đăng nhập ngay
+            {en ? 'Sign in now' : 'Đăng nhập ngay'}
           </button>
         </div>
       )}
@@ -241,22 +246,22 @@ export default function CheckoutPage() {
         {/* Left: Shipping & Payment */}
         <div className="lg:col-span-7 space-y-6 bg-[var(--bg-card)]/55 border border-[var(--border-soft)] p-6">
           <div className="space-y-4">
-            <h2 className="font-display text-2xl font-semibold">1. Thông tin người nhận</h2>
+            <h2 className="font-display text-2xl font-semibold">{en ? '1. Recipient Details' : '1. Thông tin người nhận'}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1.5">
-                <label htmlFor="co-name" className="font-semibold">Họ và tên *</label>
+                <label htmlFor="co-name" className="font-semibold">{en ? 'Full Name *' : 'Họ và tên *'}</label>
                 <input
                   id="co-name"
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Nguyễn Minh Anh"
+                  placeholder={en ? 'Alex Nguyen' : 'Nguyễn Minh Anh'}
                   className="w-full px-3 py-2.5 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="co-phone" className="font-semibold">Số điện thoại (Zalo) *</label>
+                <label htmlFor="co-phone" className="font-semibold">{en ? 'Phone Number (Zalo) *' : 'Số điện thoại (Zalo) *'}</label>
                 <input
                   id="co-phone"
                   type="tel"
@@ -270,33 +275,33 @@ export default function CheckoutPage() {
             </div>
 
             <div className="space-y-1.5 text-xs">
-              <label htmlFor="co-address" className="font-semibold">Địa chỉ nhận hàng *</label>
+              <label htmlFor="co-address" className="font-semibold">{en ? 'Shipping Address *' : 'Địa chỉ nhận hàng *'}</label>
               <input
                 id="co-address"
                 type="text"
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"
+                placeholder={en ? 'Street, Ward, District, City/Province' : 'Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố'}
                 className="w-full px-3 py-2.5 bg-[var(--bg-page)] border border-[var(--border-soft)]"
               />
             </div>
 
             <div className="space-y-1.5 text-xs">
-              <label htmlFor="co-note" className="font-semibold">Ghi chú gói quà / Lời chúc viết tay (tùy chọn)</label>
+              <label htmlFor="co-note" className="font-semibold">{en ? 'Gift Wrapping / Handwritten Card Note (optional)' : 'Ghi chú gói quà / Lời chúc viết tay (tùy chọn)'}</label>
               <textarea
                 id="co-note"
                 rows={4}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Lời chúc bạn muốn Studio viết tay lên thiệp..."
+                placeholder={en ? 'Your message for our handwritten gift card...' : 'Lời chúc bạn muốn Studio viết tay lên thiệp...'}
                 className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)] leading-relaxed"
               />
             </div>
           </div>
 
           <div className="space-y-4 pt-4 border-t border-[var(--border-soft)]">
-            <h2 className="font-display text-2xl font-semibold">2. Phương thức thanh toán</h2>
+            <h2 className="font-display text-2xl font-semibold">{en ? '2. Payment Method' : '2. Phương thức thanh toán'}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <button
                 type="button"
@@ -307,9 +312,11 @@ export default function CheckoutPage() {
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
-                <div className="font-semibold">Chuyển khoản ngân hàng</div>
+                <div className="font-semibold">{en ? 'Bank Transfer (PayOS)' : 'Chuyển khoản ngân hàng'}</div>
                 <div className="text-[11px] text-[var(--text-secondary)] mt-1">
-                  Quét mã VietQR ngân hàng hoặc ví điện tử ngay sau khi xác nhận đơn.
+                  {en
+                    ? 'Instant bank transfer via PayOS gateway right after placing your order.'
+                    : 'Quét mã VietQR ngân hàng hoặc ví điện tử ngay sau khi xác nhận đơn.'}
                 </div>
               </button>
 
@@ -322,9 +329,11 @@ export default function CheckoutPage() {
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
-                <div className="font-semibold">Thanh toán khi nhận hàng (COD)</div>
+                <div className="font-semibold">{en ? 'Cash on Delivery (COD)' : 'Thanh toán khi nhận hàng (COD)'}</div>
                 <div className="text-[11px] text-[var(--text-secondary)] mt-1">
-                  Thanh toán khi nhận hàng, hỗ trợ đồng kiểm trước khi nhận.
+                  {en
+                    ? 'Pay upon delivery, with package inspection supported.'
+                    : 'Thanh toán khi nhận hàng, hỗ trợ đồng kiểm trước khi nhận.'}
                 </div>
               </button>
             </div>
@@ -335,10 +344,10 @@ export default function CheckoutPage() {
         <div className="lg:col-span-5 bg-[var(--bg-elevated)] border border-[var(--border-soft)] p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">
             <h2 className="font-display text-2xl font-semibold">
-              Đơn hàng của bạn {orderCode ? `(${orderCode})` : ''}
+              {en ? 'Your Order' : 'Đơn hàng của bạn'} {orderCode ? `(${orderCode})` : ''}
             </h2>
             <Link href="/shop" className="text-[11px] font-semibold text-[var(--accent-warm)] hover:underline">
-              + Thêm sản phẩm
+              {en ? '+ Add items' : '+ Thêm sản phẩm'}
             </Link>
           </div>
 
@@ -378,7 +387,7 @@ export default function CheckoutPage() {
                       onClick={() => removeFromCart(item.cartKey)}
                       className="ml-2 text-[11px] text-[var(--text-secondary)] underline hover:text-[var(--text-primary)]"
                     >
-                      Xóa
+                      {en ? 'Remove' : 'Xóa'}
                     </button>
                   </div>
                 </div>
@@ -389,7 +398,7 @@ export default function CheckoutPage() {
 
           {/* Voucher Input */}
           <div className="space-y-1.5 pt-2 border-t border-[var(--border-soft)]">
-            <label htmlFor="co-voucher" className="text-xs font-semibold">Mã giảm giá (nếu có)</label>
+            <label htmlFor="co-voucher" className="text-xs font-semibold">{en ? 'Promo Code (if any)' : 'Mã giảm giá (nếu có)'}</label>
             <div className="flex gap-2">
               <input
                 id="co-voucher"
@@ -399,7 +408,7 @@ export default function CheckoutPage() {
                   setVoucherInput(e.target.value.toUpperCase());
                   if (voucherError) setVoucherError('');
                 }}
-                placeholder="Nhập mã giảm giá..."
+                placeholder={en ? 'Enter promo code...' : 'Nhập mã giảm giá...'}
                 className="flex-1 px-3 py-2 text-xs bg-[var(--bg-page)] border border-[var(--border-soft)] uppercase"
               />
               <button
@@ -408,7 +417,7 @@ export default function CheckoutPage() {
                 onClick={handleApplyVoucher}
                 className="btn-outline px-4 py-2 text-xs"
               >
-                {applyingVoucher ? 'Đang kiểm tra...' : 'Áp dụng'}
+                {applyingVoucher ? (en ? 'Checking...' : 'Đang kiểm tra...') : en ? 'Apply' : 'Áp dụng'}
               </button>
             </div>
             {voucherError && (
@@ -416,9 +425,9 @@ export default function CheckoutPage() {
             )}
             {appliedVoucher && (
               <div className="flex items-center justify-between text-[11px] text-[#2c5e3b] font-semibold">
-                <span>Đang dùng mã {appliedVoucher.code} (-{formatVND(discount)})</span>
+                <span>{en ? `Using ${appliedVoucher.code}` : `Đang dùng mã ${appliedVoucher.code}`} (-{formatVND(discount)})</span>
                 <button type="button" onClick={() => { setAppliedVoucher(null); setVoucherInput(''); setVoucherError(''); }} className="underline">
-                  Bỏ mã
+                  {en ? 'Remove' : 'Bỏ mã'}
                 </button>
               </div>
             )}
@@ -426,34 +435,34 @@ export default function CheckoutPage() {
 
           <div className="space-y-1.5 text-xs pt-2 border-t border-[var(--border-soft)]">
             <div className="flex justify-between text-[var(--text-secondary)]">
-              <span>Tạm tính</span>
+              <span>{en ? 'Subtotal' : 'Tạm tính'}</span>
               <span>{formatVND(cartSubtotal)}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-[#2c5e3b] font-semibold">
-                <span>Giảm giá ({appliedVoucher?.code})</span>
+                <span>{en ? 'Discount' : 'Giảm giá'} ({appliedVoucher?.code})</span>
                 <span>-{formatVND(discount)}</span>
               </div>
             )}
             <div className="flex justify-between text-[var(--text-secondary)]">
-              <span>Phí giao hàng</span>
-              <span>{effectiveShipping === 0 ? 'Miễn phí' : formatVND(effectiveShipping)}</span>
+              <span>{en ? 'Shipping' : 'Phí giao hàng'}</span>
+              <span>{effectiveShipping === 0 ? (en ? 'Free' : 'Miễn phí') : formatVND(effectiveShipping)}</span>
             </div>
             <div className="flex justify-between items-baseline pt-2 border-t border-[var(--border-soft)]">
-              <span className="font-semibold uppercase tracking-wider">Tổng cộng</span>
+              <span className="font-semibold uppercase tracking-wider">{en ? 'Total' : 'Tổng cộng'}</span>
               <span className="price-text text-2xl sm:text-3xl text-[var(--accent-warm)]">{formatVND(finalTotal)}</span>
             </div>
           </div>
 
           <button type="submit" disabled={submitting} className="btn-solid w-full">
             {submitting
-              ? 'Đang xử lý đơn hàng...'
+              ? en ? 'Processing order...' : 'Đang xử lý đơn hàng...'
               : paymentMethod === 'vietqr'
-                ? 'Đặt hàng & Xem mã VietQR'
-                : 'Xác nhận đặt hàng COD'}
+                ? en ? 'Place Order & Pay via PayOS' : 'Đặt hàng & Thanh toán PayOS'
+                : en ? 'Confirm COD Order' : 'Xác nhận đặt hàng COD'}
           </button>
           <p className="text-[11px] text-[var(--text-secondary)] text-center">
-            Studio sẽ gửi ảnh thành phẩm qua Zalo để bạn duyệt trước khi giao.
+            {en ? 'Our studio will send finished photos via Zalo for your approval before shipping.' : 'Studio sẽ gửi ảnh thành phẩm qua Zalo để bạn duyệt trước khi giao.'}
           </p>
         </div>
       </form>

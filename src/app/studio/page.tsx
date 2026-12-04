@@ -16,6 +16,7 @@ import {
   formatVND
 } from '@/data/catalog';
 import { useStore } from '@/context/store-context';
+import { getCharmName, getProductName, localizeCategory, localizeMaterial } from '@/lib/i18n';
 import { StudioThreeCanvas } from '@/components/studio-three-canvas';
 import { SizeFitCard } from '@/components/size-fit-card';
 
@@ -184,7 +185,8 @@ function buildEvenAngles(count: number): number[] {
 function StudioContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { addToCart, saveStudioBuild, showToast } = useStore();
+  const { addToCart, saveStudioBuild, showToast, lang } = useStore();
+  const en = lang === 'en';
 
   const defaultBase = STUDIO_BASE_OPTIONS[0];
   const [baseId, setBaseId] = useState(defaultBase.id);
@@ -527,10 +529,12 @@ function StudioContent() {
           >
             <div className="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 bg-[#141312]/75 text-[#f7f3eb] text-[10px] sm:text-[11px] font-medium">
               {isBeadedStoneBracelet
-                ? `Vòng tay đá ${BEAD_DIAMETER_MM}mm - Chu vi ${beadMetrics.circumferenceCm}cm (${beadMetrics.sizeLabel})`
+                ? en
+                  ? `${BEAD_DIAMETER_MM}mm Stone Bracelet - Circumference ${beadMetrics.circumferenceCm}cm (${beadMetrics.sizeLabel})`
+                  : `Vòng tay đá ${BEAD_DIAMETER_MM}mm - Chu vi ${beadMetrics.circumferenceCm}cm (${beadMetrics.sizeLabel})`
                 : placedCharms.length > 0 || engraving.trim()
-                  ? 'Kéo charm hoặc tag để đổi vị trí'
-                  : 'Chọn charm bên phải để bắt đầu'}
+                  ? en ? 'Drag charms or tag to reposition' : 'Kéo charm hoặc tag để đổi vị trí'
+                  : en ? 'Pick charms on the right to start' : 'Chọn charm bên phải để bắt đầu'}
             </div>
 
             <div className="relative z-10 w-full h-full">
@@ -558,9 +562,9 @@ function StudioContent() {
           <div className="px-3.5 sm:px-4 py-2.5 bg-[var(--bg-card)] border-t border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { key: 'front', label: 'Chính diện' },
-                { key: 'angle45', label: 'Góc 45°' },
-                { key: 'closeup', label: 'Cận cảnh' }
+                { key: 'front', label: en ? 'Front' : 'Chính diện' },
+                { key: 'angle45', label: en ? '45° Angle' : 'Góc 45°' },
+                { key: 'closeup', label: en ? 'Close-up' : 'Cận cảnh' }
               ].map((preset) => (
                 <button
                   key={preset.key}
@@ -604,7 +608,7 @@ function StudioContent() {
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
-                {interactionMode === 'pan' ? 'Di chuyển' : 'Xoay 360°'}
+                {interactionMode === 'pan' ? (en ? 'Pan' : 'Di chuyển') : en ? 'Rotate 360°' : 'Xoay 360°'}
               </button>
               <button
                 type="button"
@@ -615,7 +619,7 @@ function StudioContent() {
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
-                {autoRotate ? 'Dừng xoay' : 'Xoay tự động'}
+                {autoRotate ? (en ? 'Pause' : 'Dừng xoay') : en ? 'Auto Rotate' : 'Xoay tự động'}
               </button>
               <button
                 type="button"
@@ -627,7 +631,7 @@ function StudioContent() {
                 }}
                 className="whitespace-nowrap px-2.5 py-1 border border-[var(--border-soft)] bg-[var(--bg-page)] text-[11px]"
               >
-                Đặt lại
+                {en ? 'Reset' : 'Đặt lại'}
               </button>
             </div>
           </div>
@@ -638,10 +642,10 @@ function StudioContent() {
             <div className="pb-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                  1. Chọn dòng trang sức
+                  {en ? '1. Choose Jewelry Base' : '1. Chọn dòng trang sức'}
                 </h2>
                 <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                  {MATERIAL_SILVER}
+                  {localizeMaterial(lang, MATERIAL_SILVER)}
                 </span>
               </div>
 
@@ -657,7 +661,7 @@ function StudioContent() {
                         : 'bg-[var(--bg-page)] border-[var(--border-soft)] hover:bg-[var(--bg-elevated)]'
                     }`}
                   >
-                    <div className="text-xs font-bold truncate">{b.categoryLabel}</div>
+                    <div className="text-xs font-bold truncate">{getProductName(b, lang)}</div>
                     <div className="price-text text-[11px] opacity-90">{formatVND(b.price)}</div>
                   </button>
                 ))}
@@ -665,7 +669,7 @@ function StudioContent() {
 
               <div className="space-y-1">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  {isBeadedStoneBracelet ? 'Size cổ tay mục tiêu' : 'Kích cỡ'}
+                  {isBeadedStoneBracelet ? (en ? 'Target wrist size' : 'Size cổ tay mục tiêu') : en ? 'Size' : 'Kích cỡ'}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {currentBase.sizes.map((s) => (
@@ -699,7 +703,9 @@ function StudioContent() {
             <div className="py-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                  {isBeadedStoneBracelet ? '2. Chọn Đá đơn sắc & Charm' : '2. Chọn Charm bạc 925'}
+                  {isBeadedStoneBracelet
+                    ? en ? '2. Pick Stones & Charms' : '2. Chọn Đá đơn sắc & Charm'
+                    : en ? '2. Pick 925 Silver Charms' : '2. Chọn Charm bạc 925'}
                 </h2>
                 <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                   {placedCharms.length}/{MAX_CHARMS_LIMIT}
@@ -755,7 +761,7 @@ function StudioContent() {
                           className="w-4 h-4 rounded-full border border-[#7c7267] shrink-0 shadow-inner"
                           style={{ backgroundColor: c.colorHex }}
                         />
-                        <span className="truncate text-[11px]">{c.name}</span>
+                        <span className="truncate text-[11px]">{getCharmName(c, lang)}</span>
                       </button>
 
                       <div className="flex items-center gap-1 shrink-0 ml-1">
@@ -763,10 +769,10 @@ function StudioContent() {
                           <button
                             type="button"
                             onClick={() => fillFullBraceletWithStone(c.id)}
-                            title={`Xâu đủ ${beadMetrics.recommendedBeadCount} hạt ${c.name}`}
+                            title={en ? `Fill ${beadMetrics.recommendedBeadCount} ${getCharmName(c, lang)} beads` : `Xâu đủ ${beadMetrics.recommendedBeadCount} hạt ${c.name}`}
                             className="px-1.5 py-0.5 text-[10px] font-bold uppercase border border-[var(--border-soft)] bg-[var(--bg-card)] hover:border-[var(--accent-warm)]"
                           >
-                            Xâu đủ
+                            {en ? 'Fill' : 'Xâu đủ'}
                           </button>
                         )}
                         {count > 0 && (
@@ -800,21 +806,21 @@ function StudioContent() {
               {placedCharms.length > 0 && (
                 <div className="pt-2 space-y-2">
                   <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                    <span>Đã chọn ({placedCharms.length})</span>
+                    <span>{en ? `Selected (${placedCharms.length})` : `Đã chọn (${placedCharms.length})`}</span>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={distributeCharmsEvenly}
                         className="font-semibold text-[var(--accent-warm)] hover:underline"
                       >
-                        Chia đều
+                        {en ? 'Space evenly' : 'Chia đều'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setPlacedCharms([])}
                         className="underline hover:text-[var(--text-primary)]"
                       >
-                        Xóa hết
+                        {en ? 'Clear all' : 'Xóa hết'}
                       </button>
                     </div>
                   </div>
@@ -892,7 +898,7 @@ function StudioContent() {
                   htmlFor="studio-engrave"
                   className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]"
                 >
-                  3. Khắc tên tag bạc (miễn phí)
+                  {en ? '3. Silver Tag Engraving (Free)' : '3. Khắc tên tag bạc (miễn phí)'}
                 </label>
                 <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                   {engraving.length}/{MAX_ENGRAVE_CHARS}
@@ -904,12 +910,12 @@ function StudioContent() {
                 maxLength={MAX_ENGRAVE_CHARS}
                 value={engraving}
                 onChange={(e) => setEngraving(e.target.value)}
-                placeholder="Nhập nội dung khắc (tối đa 8 ký tự)..."
+                placeholder={en ? 'Enter engraving text (up to 8 chars)...' : 'Nhập nội dung khắc (tối đa 8 ký tự)...'}
                 className="w-full px-3 py-1.5 text-xs bg-[var(--bg-page)] border border-[var(--border-soft)] focus:outline-none focus:border-[var(--accent-warm)]"
               />
               {engraving.trim() && (
                 <label className="flex items-center gap-3 text-xs text-[var(--text-secondary)] pt-0.5">
-                  <span className="shrink-0">Vị trí tag:</span>
+                  <span className="shrink-0">{en ? 'Tag angle:' : 'Vị trí tag:'}</span>
                   <input
                     type="range"
                     min={MIN_ARC_DEG}
@@ -936,13 +942,13 @@ function StudioContent() {
           <div className="shrink-0 bg-[var(--bg-elevated)] border-t border-[var(--border-soft)] px-4 py-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
               <span>
-                {currentBase.categoryLabel} ({formatVND(pricing.basePrice)}) + {pricing.activeCharms.length} đá/charm ({formatVND(pricing.charmsFee)})
+                {getProductName(currentBase, lang)} ({formatVND(pricing.basePrice)}) + {pricing.activeCharms.length} {en ? 'stones/charms' : 'đá/charm'} ({formatVND(pricing.charmsFee)})
               </span>
             </div>
 
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                Tổng cộng
+                {en ? 'Total' : 'Tổng cộng'}
               </span>
               <span className="price-text text-2xl text-[var(--text-primary)]">
                 {formatVND(pricing.total)}
@@ -955,7 +961,7 @@ function StudioContent() {
                 onClick={() => addToCart(buildCartPayload(), true)}
                 className="btn-solid w-full py-2.5"
               >
-                Thêm vào giỏ
+                {en ? 'Add to Cart' : 'Thêm vào giỏ'}
               </button>
               <button
                 type="button"
@@ -965,7 +971,7 @@ function StudioContent() {
                 }}
                 className="btn-outline w-full py-2.5"
               >
-                Mua ngay
+                {en ? 'Buy Now' : 'Mua ngay'}
               </button>
             </div>
 
@@ -984,7 +990,7 @@ function StudioContent() {
               }
               className="w-full text-center text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline"
             >
-              Lưu mẫu phối vào Yêu thích
+              {en ? 'Save build to Wishlist' : 'Lưu mẫu phối vào Yêu thích'}
             </button>
           </div>
         </div>

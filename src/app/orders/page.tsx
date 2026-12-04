@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { formatVND } from '@/data/catalog';
-import { CartItem } from '@/context/store-context';
+import { CartItem, useStore } from '@/context/store-context';
 
 export interface TrackedOrder {
   orderCode: string;
@@ -23,6 +23,14 @@ export interface TrackedOrder {
   statusStep: number;
   statusRaw?: string;
 }
+
+const ORDER_STEPS_EN = [
+  { label: 'Order Received', desc: 'ASTRIX has received your order.' },
+  { label: 'Crafting (3-5 days)', desc: 'Our silversmiths are selecting stones and hand-finishing your piece.' },
+  { label: 'Zalo Photo Sent', desc: 'Studio has sent real finished photos via Zalo for your approval.' },
+  { label: 'Out for Delivery', desc: 'Carrier is delivering your ASTRIX gift box to your address.' },
+  { label: 'Delivered', desc: 'Delivered and covered by our lifetime silver polishing warranty.' }
+];
 
 const ORDER_STEPS = [
   { label: 'Đã tiếp nhận đơn', desc: 'ASTRIX đã tiếp nhận đơn hàng của bạn.' },
@@ -44,6 +52,9 @@ const STATUS_TO_STEP: Record<string, number> = {
 const ORDERS_STORAGE_KEY = 'astrix_orders_v1';
 
 function OrdersContent() {
+  const { lang } = useStore();
+  const en = lang === 'en';
+  const orderSteps = en ? ORDER_STEPS_EN : ORDER_STEPS;
   const searchParams = useSearchParams();
   const codeFromUrl = searchParams.get('code')?.trim() || '';
 
@@ -180,12 +191,12 @@ function OrdersContent() {
       <div className="border-b border-[var(--border-soft)] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <nav className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mb-1.5">
-            <Link href="/" className="hover:underline">Trang chủ</Link>
+            <Link href="/" className="hover:underline">{en ? 'Home' : 'Trang chủ'}</Link>
             <span>/</span>
-            <span className="text-[var(--text-primary)] font-semibold">Theo dõi đơn hàng</span>
+            <span className="text-[var(--text-primary)] font-semibold">{en ? 'Track Order' : 'Theo dõi đơn hàng'}</span>
           </nav>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
-            Lịch sử &amp; Theo dõi đơn hàng
+            {en ? 'Order History & Tracking' : 'Lịch sử & Theo dõi đơn hàng'}
           </h1>
         </div>
 
@@ -194,11 +205,11 @@ function OrdersContent() {
             type="text"
             value={searchCode}
             onChange={(e) => setSearchCode(e.target.value)}
-            placeholder="Nhập mã đơn (VD: AST123456)..."
+            placeholder={en ? 'Enter order ID (e.g. AST123456)...' : 'Nhập mã đơn (VD: AST123456)...'}
             className="w-full sm:w-64 px-3.5 py-2 text-xs bg-[var(--bg-card)] border border-[var(--border-soft)] focus:outline-none focus:border-[var(--accent-warm)]"
           />
           <button type="submit" className="btn-solid px-4 py-2 text-xs shrink-0">
-            Tra cứu
+            {en ? 'Look up' : 'Tra cứu'}
           </button>
         </form>
       </div>
@@ -209,40 +220,44 @@ function OrdersContent() {
 
       {loadingOrders && visibleOrders.length === 0 ? (
         <div className="p-10 bg-[var(--bg-card)] border border-[var(--border-soft)] text-center text-xs text-[var(--text-secondary)]">
-          Đang tải thông tin đơn hàng...
+          {en ? 'Loading orders...' : 'Đang tải thông tin đơn hàng...'}
         </div>
       ) : visibleOrders.length === 0 ? (
         <div className="p-10 sm:p-12 bg-[var(--bg-card)] border border-[var(--border-soft)] text-center space-y-4">
           <h2 className="font-display text-2xl font-semibold">
-            {searchCode ? 'Không tìm thấy đơn hàng phù hợp' : 'Bạn chưa có đơn hàng nào'}
+            {searchCode
+              ? en ? 'No matching order found' : 'Không tìm thấy đơn hàng phù hợp'
+              : en ? 'You have no orders yet' : 'Bạn chưa có đơn hàng nào'}
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            Đơn hàng sau khi đặt hoặc tra cứu theo mã sẽ hiển thị trạng thái chế tác và giao hàng tại đây.
+            {en
+              ? 'Orders placed or looked up by ID will show crafting and delivery progress here.'
+              : 'Đơn hàng sau khi đặt hoặc tra cứu theo mã sẽ hiển thị trạng thái chế tác và giao hàng tại đây.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {searchCode && (
               <button type="button" onClick={() => setSearchCode('')} className="btn-outline">
-                Hiện tất cả đơn
+                {en ? 'Show all orders' : 'Hiện tất cả đơn'}
               </button>
             )}
-            <Link href="/shop" className="btn-solid">Xem sản phẩm</Link>
-            <Link href="/studio" className="btn-outline">Mở Studio 3D</Link>
+            <Link href="/shop" className="btn-solid">{en ? 'Explore Shop' : 'Xem sản phẩm'}</Link>
+            <Link href="/studio" className="btn-outline">{en ? 'Open 3D Studio' : 'Mở Studio 3D'}</Link>
           </div>
         </div>
       ) : (
         <div className="space-y-6">
           {visibleOrders.map((order) => {
             const isCancelled = order.statusRaw === 'cancelled' || order.statusStep === -1;
-            const currentStep = Math.max(0, Math.min(ORDER_STEPS.length - 1, order.statusStep ?? 0));
+            const currentStep = Math.max(0, Math.min(orderSteps.length - 1, order.statusStep ?? 0));
             return (
               <article key={order.orderCode} className="bg-[var(--bg-card)] border border-[var(--border-soft)] p-5 sm:p-6 space-y-6 morph-enter">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
                   <div className="space-y-0.5">
                     <div className="text-xs text-[var(--text-secondary)]">
-                      Mã đơn: <strong className="text-[var(--text-primary)]">{order.orderCode}</strong> - Đặt lúc {order.createdAt}
+                      {en ? 'Order ID:' : 'Mã đơn:'} <strong className="text-[var(--text-primary)]">{order.orderCode}</strong> - {en ? 'Placed' : 'Đặt lúc'} {order.createdAt}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">
-                      Người nhận: {order.fullName} {order.phone ? `(${order.phone})` : ''} - {order.address}
+                      {en ? 'Recipient:' : 'Người nhận:'} {order.fullName} {order.phone ? `(${order.phone})` : ''} - {order.address}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -251,7 +266,7 @@ function OrdersContent() {
                       onClick={() => setSelectedOrder(order)}
                       className="btn-outline px-3 py-1 text-xs"
                     >
-                      Xem chi tiết đơn
+                      {en ? 'View details' : 'Xem chi tiết đơn'}
                     </button>
                     <span
                       className={`px-3 py-1 border text-xs font-semibold ${
@@ -260,14 +275,14 @@ function OrdersContent() {
                           : 'bg-[var(--bg-elevated)] border-[var(--border-soft)] text-[var(--text-primary)]'
                       }`}
                     >
-                      {isCancelled ? 'Đã hủy' : ORDER_STEPS[currentStep].label}
+                      {isCancelled ? (en ? 'Cancelled' : 'Đã hủy') : orderSteps[currentStep].label}
                     </span>
                   </div>
                 </div>
 
                 {!isCancelled && (
                   <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-                    {ORDER_STEPS.map((step, idx) => {
+                    {orderSteps.map((step, idx) => {
                       const done = idx <= currentStep;
                       const active = idx === currentStep;
                       return (
@@ -282,7 +297,7 @@ function OrdersContent() {
                           }`}
                         >
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-muted)]">
-                            Bước 0{idx + 1} {done ? '✓' : ''}
+                            {en ? `Step 0${idx + 1}` : `Bước 0${idx + 1}`} {done ? '✓' : ''}
                           </div>
                           <div className="text-xs font-semibold mt-0.5 text-[var(--text-primary)]">{step.label}</div>
                           <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">{step.desc}</p>
@@ -312,18 +327,20 @@ function OrdersContent() {
                   </div>
                   <div className="md:col-span-4 md:text-right space-y-1">
                     <div className="text-[var(--text-secondary)]">
-                      {order.paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Thanh toán COD'}
+                      {order.paymentMethod === 'vietqr'
+                        ? en ? 'Bank Transfer (VietQR)' : 'Chuyển khoản VietQR'
+                        : en ? 'Cash on Delivery (COD)' : 'Thanh toán COD'}
                     </div>
                     {order.discount && order.discount > 0 ? (
                       <div className="text-[11px] text-[#2c5e3b]">
-                        Đã giảm ({order.voucherCode}): -{formatVND(order.discount)}
+                        {en ? 'Discount' : 'Đã giảm'} ({order.voucherCode}): -{formatVND(order.discount)}
                       </div>
                     ) : null}
                     <div className="text-[11px] text-[var(--text-secondary)]">
-                      Phí giao hàng: {order.shippingFee === 0 ? 'Miễn phí' : formatVND(order.shippingFee)}
+                      {en ? 'Shipping:' : 'Phí giao hàng:'} {order.shippingFee === 0 ? (en ? 'Free' : 'Miễn phí') : formatVND(order.shippingFee)}
                     </div>
                     <div className="price-text text-xl text-[var(--accent-warm)]">
-                      Tổng: {formatVND(order.total)}
+                      {en ? 'Total:' : 'Tổng:'} {formatVND(order.total)}
                     </div>
                   </div>
                 </div>

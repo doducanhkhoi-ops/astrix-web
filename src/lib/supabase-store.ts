@@ -11,11 +11,42 @@ import type {
 } from './server-db';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const I18N_MARKER = '\n<!--astrix_i18n:';
+
+function extractCraftNoteI18n(raw: string): { craftNote: string; nameEn?: string; shortDescEn?: string } {
+  const idx = raw.indexOf(I18N_MARKER);
+  if (idx === -1) return { craftNote: raw };
+  const craftNote = raw.slice(0, idx);
+  const tail = raw.slice(idx + I18N_MARKER.length);
+  const endIdx = tail.indexOf('-->');
+  if (endIdx === -1) return { craftNote };
+  try {
+    const parsed = JSON.parse(tail.slice(0, endIdx));
+    return {
+      craftNote,
+      nameEn: typeof parsed.nameEn === 'string' ? parsed.nameEn : undefined,
+      shortDescEn: typeof parsed.shortDescEn === 'string' ? parsed.shortDescEn : undefined
+    };
+  } catch {
+    return { craftNote };
+  }
+}
+
+function packCraftNoteI18n(craftNote: string, nameEn?: string, shortDescEn?: string): string {
+  const cleanNote = extractCraftNoteI18n(craftNote || '').craftNote;
+  const n = nameEn?.trim();
+  const d = shortDescEn?.trim();
+  if (!n && !d) return cleanNote;
+  return `${cleanNote}${I18N_MARKER}${JSON.stringify({ ...(n ? { nameEn: n } : {}), ...(d ? { shortDescEn: d } : {}) })}-->`;
+}
+
 function mapProductRow(r: any): AdminProduct {
+  const parsedI18n = extractCraftNoteI18n(r.craft_note || '');
   return {
     id: r.id,
     sku: r.sku,
     name: r.name,
+    nameEn: r.name_en || parsedI18n.nameEn,
     category: r.category,
     categoryLabel: r.category_label,
     price: Number(r.price),
@@ -30,7 +61,8 @@ function mapProductRow(r: any): AdminProduct {
     badge: r.badge || 'Mới',
     giftOccasion: r.gift_occasion || undefined,
     shortDesc: r.short_desc || '',
-    craftNote: r.craft_note || '',
+    shortDescEn: r.short_desc_en || parsedI18n.shortDescEn,
+    craftNote: parsedI18n.craftNote,
     setItems: Array.isArray(r.set_items) && r.set_items.length > 0 ? r.set_items : undefined,
     stoneVariants:
       Array.isArray(r.stone_variants) && r.stone_variants.length > 0 ? r.stone_variants : undefined,
@@ -61,7 +93,7 @@ function mapProductToRow(p: AdminProduct, sortOrder?: number) {
     badge: p.badge,
     gift_occasion: p.giftOccasion || null,
     short_desc: p.shortDesc,
-    craft_note: p.craftNote,
+    craft_note: packCraftNoteI18n(p.craftNote || '', p.nameEn, p.shortDescEn),
     set_items: p.setItems || [],
     stone_variants: p.stoneVariants || [],
     stock: Math.max(0, Math.round(p.stock)),
