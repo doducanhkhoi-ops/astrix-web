@@ -1739,17 +1739,6 @@ export default function AdminPage() {
       {/* TAB 5: STORE SETTINGS */}
       {tab === 'settings' && settings && (
         <form onSubmit={handleSaveSettings} className="max-w-2xl p-6 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-4 text-xs">
-          <div className="space-y-1">
-            <label className="font-semibold uppercase tracking-wider">
-              {en ? 'Seasonal Promo Banner (Top of page)' : 'Banner khuyến mãi theo dịp (Hiển thị trên đầu trang)'}
-            </label>
-            <input
-              type="text"
-              value={settings.promoBanner}
-              onChange={(e) => setSettings({ ...settings, promoBanner: e.target.value })}
-              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-            />
-          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="font-semibold uppercase tracking-wider">
