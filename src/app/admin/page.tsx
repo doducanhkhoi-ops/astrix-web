@@ -8,17 +8,19 @@ import type { AdminProduct, FeedbackRecord, OrderRecord, OrderStatus, StoreSetti
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'vouchers' | 'feedback' | 'settings';
 
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Chờ xác nhận',
-  crafting: 'Đang chế tác',
-  shipped: 'Đã bàn giao VC',
-  delivering: 'Đang giao hàng',
-  delivered: 'Đã giao thành công',
-  cancelled: 'Đã hủy'
+const ORDER_STATUS_LABELS: Record<OrderStatus, { vi: string; en: string }> = {
+  pending: { vi: 'Chờ xác nhận', en: 'Pending' },
+  crafting: { vi: 'Đang chế tác', en: 'Crafting' },
+  shipped: { vi: 'Đã bàn giao VC', en: 'Handed to Carrier' },
+  delivering: { vi: 'Đang giao hàng', en: 'Out for Delivery' },
+  delivered: { vi: 'Đã giao thành công', en: 'Delivered' },
+  cancelled: { vi: 'Đã hủy', en: 'Cancelled' }
 };
 
 export default function AdminPage() {
-  const { refreshAdminAuth } = useStore();
+  const { refreshAdminAuth, lang } = useStore();
+  const en = lang === 'en';
+  const statusLabel = (st: OrderStatus) => (en ? ORDER_STATUS_LABELS[st].en : ORDER_STATUS_LABELS[st].vi);
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
@@ -121,7 +123,11 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (!data.ok) {
-        setAuthError(data.message || 'Đăng nhập thất bại.');
+        setAuthError(
+          en
+            ? 'Invalid admin email or password.'
+            : data.message || 'Đăng nhập thất bại.'
+        );
       } else {
         setAuthenticated(true);
         setAdminEmail(data.email);
@@ -129,7 +135,7 @@ export default function AdminPage() {
         await Promise.all([loadAdminData(), refreshAdminAuth()]);
       }
     } catch {
-      setAuthError('Không thể kết nối máy chủ.');
+      setAuthError(en ? 'Unable to connect to server.' : 'Không thể kết nối máy chủ.');
     } finally {
       setLoggingIn(false);
     }
@@ -166,9 +172,9 @@ export default function AdminPage() {
         charmSupported: true,
         dualMaterial: false
       });
-      flashNotice(`Đã thêm sản phẩm "${data.product.name}".`);
+      flashNotice(en ? `Added product "${data.product.name}".` : `Đã thêm sản phẩm "${data.product.name}".`);
     } else {
-      flashNotice(data.message || 'Không thể thêm sản phẩm.');
+      flashNotice(data.message || (en ? 'Unable to add product.' : 'Không thể thêm sản phẩm.'));
     }
   };
 
@@ -182,12 +188,12 @@ export default function AdminPage() {
       const data = await res.json();
       if (data.ok) {
         setProducts((prev) => prev.map((p) => (p.id === id ? data.product : p)));
-        flashNotice('Đã cập nhật sản phẩm.');
+        flashNotice(en ? 'Product updated.' : 'Đã cập nhật sản phẩm.');
       } else {
-        flashNotice(data.message || 'Không thể cập nhật sản phẩm.');
+        flashNotice(data.message || (en ? 'Unable to update product.' : 'Không thể cập nhật sản phẩm.'));
       }
     } catch {
-      flashNotice('Lỗi kết nối khi cập nhật sản phẩm.');
+      flashNotice(en ? 'Connection error while updating product.' : 'Lỗi kết nối khi cập nhật sản phẩm.');
     }
   };
 
@@ -201,26 +207,26 @@ export default function AdminPage() {
       const data = await res.json();
       if (data.ok && Array.isArray(data.products)) {
         setProducts(data.products);
-        flashNotice('Đã cập nhật thứ tự hiển thị sản phẩm.');
+        flashNotice(en ? 'Updated product display order.' : 'Đã cập nhật thứ tự hiển thị sản phẩm.');
       }
     } catch {
-      flashNotice('Không thể sắp xếp lại sản phẩm.');
+      flashNotice(en ? 'Unable to reorder product.' : 'Không thể sắp xếp lại sản phẩm.');
     }
   };
 
   const handleDeleteProduct = async (id: string, name: string) => {
-    if (!window.confirm(`Xóa sản phẩm "${name}" khỏi danh mục?`)) return;
+    if (!window.confirm(en ? `Delete product "${name}" from catalog?` : `Xóa sản phẩm "${name}" khỏi danh mục?`)) return;
     try {
       const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.ok) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
-        flashNotice(`Đã xóa "${name}".`);
+        flashNotice(en ? `Deleted "${name}".` : `Đã xóa "${name}".`);
       } else {
-        flashNotice(data.message || 'Không thể xóa sản phẩm.');
+        flashNotice(data.message || (en ? 'Unable to delete product.' : 'Không thể xóa sản phẩm.'));
       }
     } catch {
-      flashNotice('Lỗi kết nối khi xóa sản phẩm.');
+      flashNotice(en ? 'Connection error while deleting product.' : 'Lỗi kết nối khi xóa sản phẩm.');
     }
   };
 
@@ -240,12 +246,16 @@ export default function AdminPage() {
             if (pData?.ok && Array.isArray(pData.products)) setProducts(pData.products);
           })
           .catch(() => {});
-        flashNotice(`Đã chuyển đơn #${id} sang "${ORDER_STATUS_LABELS[status]}".`);
+        flashNotice(
+          en
+            ? `Updated order #${id} to "${statusLabel(status)}".`
+            : `Đã chuyển đơn #${id} sang "${statusLabel(status)}".`
+        );
       } else {
-        flashNotice(data.message || 'Không thể cập nhật đơn hàng.');
+        flashNotice(data.message || (en ? 'Unable to update order.' : 'Không thể cập nhật đơn hàng.'));
       }
     } catch {
-      flashNotice('Lỗi kết nối khi cập nhật đơn hàng.');
+      flashNotice(en ? 'Connection error while updating order.' : 'Lỗi kết nối khi cập nhật đơn hàng.');
     }
   };
 
@@ -259,30 +269,30 @@ export default function AdminPage() {
       const data = await res.json();
       if (data.ok) {
         setFeedbacks((prev) => prev.map((f) => (f.id === id ? data.feedback : f)));
-        flashNotice('Đã cập nhật phản hồi khách hàng.');
+        flashNotice(en ? 'Customer feedback updated.' : 'Đã cập nhật phản hồi khách hàng.');
         return true;
       }
-      flashNotice(data.message || 'Không thể cập nhật phản hồi.');
+      flashNotice(data.message || (en ? 'Unable to update feedback.' : 'Không thể cập nhật phản hồi.'));
       return false;
     } catch {
-      flashNotice('Lỗi kết nối khi cập nhật phản hồi.');
+      flashNotice(en ? 'Connection error while updating feedback.' : 'Lỗi kết nối khi cập nhật phản hồi.');
       return false;
     }
   };
 
   const handleDeleteFeedback = async (id: string) => {
-    if (!window.confirm('Xóa phản hồi này?')) return;
+    if (!window.confirm(en ? 'Delete this feedback?' : 'Xóa phản hồi này?')) return;
     try {
       const res = await fetch(`/api/feedback/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.ok) {
         setFeedbacks((prev) => prev.filter((f) => f.id !== id));
-        flashNotice('Đã xóa phản hồi.');
+        flashNotice(en ? 'Feedback deleted.' : 'Đã xóa phản hồi.');
       } else {
-        flashNotice(data.message || 'Không thể xóa phản hồi.');
+        flashNotice(data.message || (en ? 'Unable to delete feedback.' : 'Không thể xóa phản hồi.'));
       }
     } catch {
-      flashNotice('Lỗi kết nối khi xóa phản hồi.');
+      flashNotice(en ? 'Connection error while deleting feedback.' : 'Lỗi kết nối khi xóa phản hồi.');
     }
   };
 
@@ -298,17 +308,21 @@ export default function AdminPage() {
       const data = await res.json();
       if (data.ok) {
         setSettings(data.settings);
-        flashNotice('Đã lưu cài đặt cửa hàng.');
+        flashNotice(en ? 'Store settings saved.' : 'Đã lưu cài đặt cửa hàng.');
       } else {
-        flashNotice(data.message || 'Không thể lưu cài đặt.');
+        flashNotice(data.message || (en ? 'Unable to save settings.' : 'Không thể lưu cài đặt.'));
       }
     } catch {
-      flashNotice('Lỗi kết nối khi lưu cài đặt.');
+      flashNotice(en ? 'Connection error while saving settings.' : 'Lỗi kết nối khi lưu cài đặt.');
     }
   };
 
   if (!authChecked) {
-    return <div className="astrix-container py-20 text-center text-xs text-[var(--text-secondary)]">Đang kiểm tra phiên quản trị...</div>;
+    return (
+      <div className="astrix-container py-20 text-center text-xs text-[var(--text-secondary)]">
+        {en ? 'Checking admin session...' : 'Đang kiểm tra phiên quản trị...'}
+      </div>
+    );
   }
 
   if (!authenticated) {
@@ -317,7 +331,9 @@ export default function AdminPage() {
         <form onSubmit={handleLogin} className="w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-soft)] p-7 space-y-5">
           <div className="border-b border-[var(--border-soft)] pb-3">
             <p className="eyebrow">ASTRIX Backoffice</p>
-            <h1 className="font-display text-3xl font-semibold text-[var(--text-primary)]">Đăng nhập Quản trị</h1>
+            <h1 className="font-display text-3xl font-semibold text-[var(--text-primary)]">
+              {en ? 'Admin Sign In' : 'Đăng nhập Quản trị'}
+            </h1>
           </div>
 
           {authError && (
@@ -325,7 +341,9 @@ export default function AdminPage() {
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider">Email quản trị</label>
+            <label className="text-xs font-semibold uppercase tracking-wider">
+              {en ? 'Admin Email' : 'Email quản trị'}
+            </label>
             <input
               type="email"
               required
@@ -336,24 +354,22 @@ export default function AdminPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wider">Mật khẩu</label>
+            <label className="text-xs font-semibold uppercase tracking-wider">
+              {en ? 'Password' : 'Mật khẩu'}
+            </label>
             <input
               type="password"
               required
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="Nhập mật khẩu quản trị..."
+              placeholder={en ? 'Enter admin password...' : 'Nhập mật khẩu quản trị...'}
               className="w-full px-3 py-2 text-xs bg-[var(--bg-page)] border border-[var(--border-soft)]"
             />
           </div>
 
           <button type="submit" disabled={loggingIn} className="btn-solid w-full">
-            {loggingIn ? 'Đang xác thực...' : 'Đăng nhập Admin'}
+            {loggingIn ? (en ? 'Verifying...' : 'Đang xác thực...') : en ? 'Sign In' : 'Đăng nhập Admin'}
           </button>
-
-          <p className="text-[11px] text-[var(--text-secondary)] bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-soft)]">
-            Tài khoản mặc định local: <strong>admin@astrix.vn</strong> / <strong>Astrix@2026</strong> (có thể đổi qua biến môi trường <code>ADMIN_PASSWORD</code>).
-          </p>
         </form>
       </div>
     );
@@ -387,14 +403,16 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
         <div>
           <p className="eyebrow">ASTRIX Backoffice - {adminEmail}</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">Trang Quản Trị Cửa Hàng</h1>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
+            {en ? 'Store Admin Dashboard' : 'Trang Quản Trị Cửa Hàng'}
+          </h1>
         </div>
         <div className="flex items-center gap-2.5">
           <Link href="/shop" className="btn-outline px-4 py-2 text-xs">
-            Xem cửa hàng
+            {en ? 'View Store' : 'Xem cửa hàng'}
           </Link>
           <button type="button" onClick={handleLogout} className="btn-solid px-4 py-2 text-xs">
-            Đăng xuất
+            {en ? 'Sign Out' : 'Đăng xuất'}
           </button>
         </div>
       </div>
@@ -408,13 +426,13 @@ export default function AdminPage() {
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[var(--border-soft)] pb-3">
         {[
-          { id: 'overview', label: 'Tổng quan' },
-          { id: 'products', label: `Hàng hóa (${products.length})` },
-          { id: 'orders', label: `Đơn hàng (${orders.length})` },
-          { id: 'customers', label: 'Khách hàng & Xuất Sheet' },
-          { id: 'vouchers', label: `Voucher (${vouchers.length})` },
-          { id: 'feedback', label: `Phản hồi & Chat AI (${openFeedbacks} mới)` },
-          { id: 'settings', label: 'Cài đặt cửa hàng' }
+          { id: 'overview', label: en ? 'Overview' : 'Tổng quan' },
+          { id: 'products', label: en ? `Products (${products.length})` : `Hàng hóa (${products.length})` },
+          { id: 'orders', label: en ? `Orders (${orders.length})` : `Đơn hàng (${orders.length})` },
+          { id: 'customers', label: en ? 'Customers & Export' : 'Khách hàng & Xuất Sheet' },
+          { id: 'vouchers', label: en ? `Vouchers (${vouchers.length})` : `Voucher (${vouchers.length})` },
+          { id: 'feedback', label: en ? `Feedback & AI Chat (${openFeedbacks} new)` : `Phản hồi & Chat AI (${openFeedbacks} mới)` },
+          { id: 'settings', label: en ? 'Store Settings' : 'Cài đặt cửa hàng' }
         ].map((t) => (
           <button
             key={t.id}
@@ -436,28 +454,46 @@ export default function AdminPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Doanh thu ước tính</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {en ? 'Estimated Revenue' : 'Doanh thu ước tính'}
+              </div>
               <div className="font-display text-2xl font-semibold mt-1 tabular-nums">{formatVND(totalRevenue)}</div>
-              <div className="text-[11px] text-[var(--text-secondary)] mt-1">Đã thanh toán: {formatVND(paidRevenue)}</div>
+              <div className="text-[11px] text-[var(--text-secondary)] mt-1">
+                {en ? 'Paid' : 'Đã thanh toán'}: {formatVND(paidRevenue)}
+              </div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Đơn đã thanh toán</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {en ? 'Paid Orders' : 'Đơn đã thanh toán'}
+              </div>
               <div className="font-display text-3xl font-semibold mt-1 text-emerald-700">{paidOrders.length}</div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Chờ XN / Chờ TT</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {en ? 'Pending / Unpaid' : 'Chờ XN / Chờ TT'}
+              </div>
               <div className="font-display text-3xl font-semibold mt-1">
-                {confirmingOrders.length} <span className="text-base text-[var(--text-secondary)]">/ {awaitingPaymentOrders.length} chờ TT</span>
+                {confirmingOrders.length}{' '}
+                <span className="text-base text-[var(--text-secondary)]">
+                  / {awaitingPaymentOrders.length} {en ? 'unpaid' : 'chờ TT'}
+                </span>
               </div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Sản phẩm / Sắp hết hàng</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {en ? 'Products / Low Stock' : 'Sản phẩm / Sắp hết hàng'}
+              </div>
               <div className="font-display text-3xl font-semibold mt-1">
-                {products.length} <span className="text-base text-[var(--text-secondary)]">({lowStockProducts.length} tồn ≤ 5)</span>
+                {products.length}{' '}
+                <span className="text-base text-[var(--text-secondary)]">
+                  ({lowStockProducts.length} {en ? 'stock ≤ 5' : 'tồn ≤ 5'})
+                </span>
               </div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
-              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">Phản hồi / Chat AI mới</div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                {en ? 'New Feedback / AI Chat' : 'Phản hồi / Chat AI mới'}
+              </div>
               <div className="font-display text-3xl font-semibold mt-1">{openFeedbacks}</div>
             </div>
           </div>
@@ -465,18 +501,22 @@ export default function AdminPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
               <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
-                <h2 className="font-display text-xl font-semibold">Đơn hàng gần nhất</h2>
-                <button type="button" onClick={() => setTab('orders')} className="text-xs underline">Xem tất cả</button>
+                <h2 className="font-display text-xl font-semibold">{en ? 'Recent Orders' : 'Đơn hàng gần nhất'}</h2>
+                <button type="button" onClick={() => setTab('orders')} className="text-xs underline">
+                  {en ? 'View all' : 'Xem tất cả'}
+                </button>
               </div>
               {orders.slice(0, 4).map((o) => (
                 <div key={o.id} className="flex items-center justify-between text-xs py-2 border-b border-[var(--border-soft)] last:border-0">
                   <div>
                     <div className="font-semibold">#{o.id} - {o.customerName}</div>
-                    <div className="text-[11px] text-[var(--text-secondary)]">{o.items.length} sản phẩm - {o.paymentMethod}</div>
+                    <div className="text-[11px] text-[var(--text-secondary)]">
+                      {o.items.length} {en ? 'items' : 'sản phẩm'} - {o.paymentMethod}
+                    </div>
                   </div>
                   <div className="text-right">
                     <div className="font-semibold tabular-nums">{formatVND(o.total)}</div>
-                    <div className="text-[10px] uppercase text-[var(--accent-muted)]">{ORDER_STATUS_LABELS[o.status]}</div>
+                    <div className="text-[10px] uppercase text-[var(--accent-muted)]">{statusLabel(o.status)}</div>
                   </div>
                 </div>
               ))}
@@ -484,15 +524,19 @@ export default function AdminPage() {
 
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
               <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
-                <h2 className="font-display text-xl font-semibold">Yêu cầu từ Chatbox AI &amp; Đánh giá mới</h2>
-                <button type="button" onClick={() => setTab('feedback')} className="text-xs underline">Xử lý ngay</button>
+                <h2 className="font-display text-xl font-semibold">
+                  {en ? 'AI Chatbox Requests & New Reviews' : 'Yêu cầu từ Chatbox AI & Đánh giá mới'}
+                </h2>
+                <button type="button" onClick={() => setTab('feedback')} className="text-xs underline">
+                  {en ? 'Handle now' : 'Xử lý ngay'}
+                </button>
               </div>
               {feedbacks.slice(0, 4).map((f) => (
                 <div key={f.id} className="text-xs py-2 border-b border-[var(--border-soft)] last:border-0 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">{f.customerName}</span>
                     <span className="text-[10px] uppercase px-2 py-0.5 bg-[var(--bg-elevated)] border border-[var(--border-soft)]">
-                      {f.type === 'chat_escalation' ? `AI → ${f.channel.toUpperCase()}` : `Đánh giá ${f.rating}★`}
+                      {f.type === 'chat_escalation' ? `AI → ${f.channel.toUpperCase()}` : `${en ? 'Review' : 'Đánh giá'} ${f.rating}★`}
                     </span>
                   </div>
                   <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2">{f.message}</p>
@@ -508,40 +552,42 @@ export default function AdminPage() {
         <div className="space-y-5">
           <div className="flex items-center justify-between">
             <p className="text-xs text-[var(--text-secondary)]">
-              Thêm mới, điều chỉnh giá, tồn kho hoặc ẩn/xóa sản phẩm (đồng bộ trực tiếp với Cửa hàng).
+              {en
+                ? 'Add new items, adjust pricing/stock, or hide/delete products (synced live with the storefront).'
+                : 'Thêm mới, điều chỉnh giá, tồn kho hoặc ẩn/xóa sản phẩm (đồng bộ trực tiếp với Cửa hàng).'}
             </p>
             <button type="button" onClick={() => setShowAddForm((v) => !v)} className="btn-solid px-4 py-2 text-xs">
-              {showAddForm ? 'Đóng biểu mẫu' : '+ Thêm sản phẩm mới'}
+              {showAddForm ? (en ? 'Close Form' : 'Đóng biểu mẫu') : en ? '+ Add New Product' : '+ Thêm sản phẩm mới'}
             </button>
           </div>
 
           {showAddForm && (
             <form onSubmit={handleCreateProduct} className="p-5 bg-[var(--bg-card)] border border-[var(--accent-warm)] grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div>
-                <label className="block font-semibold mb-1">Tên sản phẩm *</label>
+                <label className="block font-semibold mb-1">{en ? 'Product Name *' : 'Tên sản phẩm *'}</label>
                 <input
                   required
                   value={newProd.name}
                   onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
-                  placeholder="VD: Dây chuyền Sao Bắc Đẩu"
+                  placeholder={en ? 'e.g. Polaris Sterling Necklace' : 'VD: Dây chuyền Sao Bắc Đẩu'}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Danh mục *</label>
+                <label className="block font-semibold mb-1">{en ? 'Category *' : 'Danh mục *'}</label>
                 <select
                   value={newProd.category}
                   onChange={(e) => setNewProd({ ...newProd, category: e.target.value as CategoryId })}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 >
-                  <option value="necklaces">Vòng cổ</option>
-                  <option value="bracelets">Vòng tay</option>
-                  <option value="rings">Nhẫn</option>
-                  <option value="earrings">Khuyên tai</option>
+                  <option value="necklaces">{en ? 'Necklaces' : 'Vòng cổ'}</option>
+                  <option value="bracelets">{en ? 'Bracelets' : 'Vòng tay'}</option>
+                  <option value="rings">{en ? 'Rings' : 'Nhẫn'}</option>
+                  <option value="earrings">{en ? 'Earrings' : 'Khuyên tai'}</option>
                 </select>
               </div>
               <div>
-                <label className="block font-semibold mb-1">Giá bán (VNĐ) *</label>
+                <label className="block font-semibold mb-1">{en ? 'Price (VND) *' : 'Giá bán (VNĐ) *'}</label>
                 <input
                   type="number"
                   min={10000}
@@ -553,7 +599,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Tồn kho</label>
+                <label className="block font-semibold mb-1">{en ? 'Stock' : 'Tồn kho'}</label>
                 <input
                   type="number"
                   min={0}
@@ -563,16 +609,16 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Nhãn nổi bật</label>
+                <label className="block font-semibold mb-1">{en ? 'Badge' : 'Nhãn nổi bật'}</label>
                 <input
                   value={newProd.badge}
                   onChange={(e) => setNewProd({ ...newProd, badge: e.target.value })}
-                  placeholder="Mới / Best Seller / Thủ công"
+                  placeholder={en ? 'New / Best Seller / Handcrafted' : 'Mới / Best Seller / Thủ công'}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Đường dẫn ảnh</label>
+                <label className="block font-semibold mb-1">{en ? 'Image URL' : 'Đường dẫn ảnh'}</label>
                 <input
                   value={newProd.image}
                   onChange={(e) => setNewProd({ ...newProd, image: e.target.value })}
@@ -580,28 +626,30 @@ export default function AdminPage() {
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block font-semibold mb-1">Mô tả ngắn</label>
+                <label className="block font-semibold mb-1">{en ? 'Short Description' : 'Mô tả ngắn'}</label>
                 <input
                   value={newProd.shortDesc}
                   onChange={(e) => setNewProd({ ...newProd, shortDesc: e.target.value })}
-                  placeholder="Mô tả ngắn gọn chất liệu và thiết kế..."
+                  placeholder={en ? 'Brief description of material and design...' : 'Mô tả ngắn gọn chất liệu và thiết kế...'}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Giá gốc trước giảm (VNĐ, nếu có)</label>
+                <label className="block font-semibold mb-1">
+                  {en ? 'Original Price (VND, optional)' : 'Giá gốc trước giảm (VNĐ, nếu có)'}
+                </label>
                 <input
                   type="number"
                   min={0}
                   step={1000}
                   value={newProd.originalPrice}
                   onChange={(e) => setNewProd({ ...newProd, originalPrice: Number(e.target.value) })}
-                  placeholder="0 nếu không giảm"
+                  placeholder={en ? '0 if not on sale' : '0 nếu không giảm'}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Ảnh khi đeo (Hover)</label>
+                <label className="block font-semibold mb-1">{en ? 'Hover Image URL' : 'Ảnh khi đeo (Hover)'}</label>
                 <input
                   value={newProd.hoverImage}
                   onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
@@ -615,11 +663,13 @@ export default function AdminPage() {
                     checked={newProd.charmSupported}
                     onChange={(e) => setNewProd({ ...newProd, charmSupported: e.target.checked })}
                   />
-                  Phối charm 3D
+                  {en ? '3D Charm Support' : 'Phối charm 3D'}
                 </label>
               </div>
               <div className="md:col-span-3 flex justify-end">
-                <button type="submit" className="btn-solid px-6 py-2 text-xs">Lưu sản phẩm</button>
+                <button type="submit" className="btn-solid px-6 py-2 text-xs">
+                  {en ? 'Save Product' : 'Lưu sản phẩm'}
+                </button>
               </div>
             </form>
           )}
@@ -628,13 +678,13 @@ export default function AdminPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th className="p-3">Thứ tự</th>
-                  <th className="p-3">Sản phẩm</th>
-                  <th className="p-3">Danh mục</th>
-                  <th className="p-3">Giá bán / Giảm nhanh</th>
-                  <th className="p-3">Tồn kho</th>
-                  <th className="p-3">Trạng thái</th>
-                  <th className="p-3 text-right">Thao tác</th>
+                  <th className="p-3">{en ? 'Order' : 'Thứ tự'}</th>
+                  <th className="p-3">{en ? 'Product' : 'Sản phẩm'}</th>
+                  <th className="p-3">{en ? 'Category' : 'Danh mục'}</th>
+                  <th className="p-3">{en ? 'Price / Quick Sale' : 'Giá bán / Giảm nhanh'}</th>
+                  <th className="p-3">{en ? 'Stock' : 'Tồn kho'}</th>
+                  <th className="p-3">{en ? 'Status' : 'Trạng thái'}</th>
+                  <th className="p-3 text-right">{en ? 'Actions' : 'Thao tác'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-soft)]">
@@ -646,16 +696,16 @@ export default function AdminPage() {
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleReorderProduct(p.id, 'top')}
-                          title="Đưa lên đầu"
+                          title={en ? 'Move to top' : 'Đưa lên đầu'}
                           className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
                         >
-                          Đầu
+                          {en ? 'Top' : 'Đầu'}
                         </button>
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleReorderProduct(p.id, 'up')}
-                          title="Lên"
+                          title={en ? 'Move up' : 'Lên'}
                           className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
                         >
                           ↑
@@ -664,7 +714,7 @@ export default function AdminPage() {
                           type="button"
                           disabled={idx === products.length - 1}
                           onClick={() => handleReorderProduct(p.id, 'down')}
-                          title="Xuống"
+                          title={en ? 'Move down' : 'Xuống'}
                           className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] disabled:opacity-30"
                         >
                           ↓
@@ -732,7 +782,7 @@ export default function AdminPage() {
                             }
                             className="px-1.5 py-0.5 border border-[var(--border-soft)] text-[10px] text-[var(--text-secondary)] hover:underline"
                           >
-                            Bỏ sale
+                            {en ? 'Clear sale' : 'Bỏ sale'}
                           </button>
                         )}
                       </div>
@@ -760,19 +810,19 @@ export default function AdminPage() {
                             : 'bg-[var(--bg-elevated)] border-[var(--border-soft)] text-[var(--text-secondary)]'
                         }`}
                       >
-                        {p.active ? 'Đang bán' : 'Đang ẩn'}
+                        {p.active ? (en ? 'Active' : 'Đang bán') : en ? 'Hidden' : 'Đang ẩn'}
                       </button>
                     </td>
                     <td className="p-3 text-right space-x-2">
                       <Link href={`/product?id=${p.id}`} className="text-[11px] underline text-[var(--text-secondary)]">
-                        Xem
+                        {en ? 'View' : 'Xem'}
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDeleteProduct(p.id, p.name)}
                         className="text-[11px] text-[#9e3333] hover:underline"
                       >
-                        Xóa
+                        {en ? 'Delete' : 'Xóa'}
                       </button>
                     </td>
                   </tr>
@@ -790,9 +840,9 @@ export default function AdminPage() {
             <div key={o.id} className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
                 <div>
-                  <span className="font-semibold text-sm">Đơn #{o.id}</span>
+                  <span className="font-semibold text-sm">{en ? `Order #${o.id}` : `Đơn #${o.id}`}</span>
                   <span className="text-xs text-[var(--text-secondary)] ml-3">
-                    {new Date(o.createdAt).toLocaleString('vi-VN')} - {o.paymentMethod}
+                    {new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN')} - {o.paymentMethod}
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -803,23 +853,23 @@ export default function AdminPage() {
                     className="px-3 py-1.5 text-xs bg-[var(--bg-page)] border border-[var(--accent-warm)] font-semibold"
                   >
                     {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((st) => (
-                      <option key={st} value={st}>{ORDER_STATUS_LABELS[st]}</option>
+                      <option key={st} value={st}>{statusLabel(st)}</option>
                     ))}
                   </select>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="space-y-1">
-                  <div><strong>Khách hàng:</strong> {o.customerName}, {o.phone}</div>
-                  <div><strong>Địa chỉ:</strong> {o.address}</div>
-                  {o.giftNote && <div><strong>Ghi thiệp:</strong> &ldquo;{o.giftNote}&rdquo;</div>}
+                  <div><strong>{en ? 'Customer:' : 'Khách hàng:'}</strong> {o.customerName}, {o.phone}</div>
+                  <div><strong>{en ? 'Address:' : 'Địa chỉ:'}</strong> {o.address}</div>
+                  {o.giftNote && <div><strong>{en ? 'Gift note:' : 'Ghi thiệp:'}</strong> &ldquo;{o.giftNote}&rdquo;</div>}
                 </div>
                 <div className="space-y-1">
                   {o.items.map((it, idx) => (
                     <div key={`${it.id}-${idx}`} className="flex justify-between">
                       <span>
                         {it.name} ({it.material}, {it.size}
-                        {it.engraving ? `, Khắc "${it.engraving}"` : ''}
+                        {it.engraving ? `, ${en ? 'Engraving' : 'Khắc'} "${it.engraving}"` : ''}
                         {it.charmNames?.length ? `, +${it.charmNames.join(', ')}` : ''}) ×{it.qty}
                       </span>
                       <span className="tabular-nums">{formatVND(it.price * it.qty)}</span>
@@ -837,9 +887,9 @@ export default function AdminPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'all', label: 'Tất cả' },
-              { id: 'chat_escalation', label: 'Yêu cầu từ Chatbox AI' },
-              { id: 'review', label: 'Đánh giá sản phẩm' }
+              { id: 'all', label: en ? 'All' : 'Tất cả' },
+              { id: 'chat_escalation', label: en ? 'AI Chatbox Requests' : 'Yêu cầu từ Chatbox AI' },
+              { id: 'review', label: en ? 'Product Reviews' : 'Đánh giá sản phẩm' }
             ].map((f) => (
               <button
                 key={f.id}
@@ -863,19 +913,21 @@ export default function AdminPage() {
                   <span className="font-semibold text-sm">{fb.customerName}</span>
                   {fb.contact && <span className="text-[var(--text-secondary)]">({fb.contact})</span>}
                   <span className="px-2 py-0.5 text-[10px] uppercase bg-[var(--bg-elevated)] border border-[var(--border-soft)]">
-                    {fb.type === 'chat_escalation' ? `AI → ${fb.channel.toUpperCase()}` : `${fb.rating || 5}★ - ${fb.productName || 'Sản phẩm'}`}
+                    {fb.type === 'chat_escalation'
+                      ? `AI → ${fb.channel.toUpperCase()}`
+                      : `${fb.rating || 5}★ - ${fb.productName || (en ? 'Product' : 'Sản phẩm')}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 text-[10px] rounded-[2px] bg-[var(--bg-elevated)] text-[var(--accent-muted)] font-semibold">
-                    Trạng thái:{' '}
+                    {en ? 'Status:' : 'Trạng thái:'}{' '}
                     {fb.status === 'open'
-                      ? 'Chờ xử lý'
+                      ? en ? 'Open' : 'Chờ xử lý'
                       : fb.status === 'replied'
-                        ? 'Đã phản hồi'
+                        ? en ? 'Replied' : 'Đã phản hồi'
                         : fb.status === 'hidden'
-                          ? 'Đang ẩn'
-                          : 'Đã xong'}
+                          ? en ? 'Hidden' : 'Đang ẩn'
+                          : en ? 'Resolved' : 'Đã xong'}
                   </span>
                   {fb.status !== 'hidden' && (
                     <button
@@ -883,7 +935,7 @@ export default function AdminPage() {
                       onClick={() => handleUpdateFeedback(fb.id, { status: fb.status === 'resolved' ? 'open' : 'resolved' })}
                       className="px-2.5 py-1 border border-[var(--border-soft)] bg-[var(--bg-page)] hover:border-[var(--accent-warm)] font-medium"
                     >
-                      {fb.status === 'resolved' ? 'Mở lại' : 'Đánh dấu xong'}
+                      {fb.status === 'resolved' ? (en ? 'Reopen' : 'Mở lại') : en ? 'Mark resolved' : 'Đánh dấu xong'}
                     </button>
                   )}
                   {fb.type === 'review' && (
@@ -896,7 +948,7 @@ export default function AdminPage() {
                       }
                       className="px-2.5 py-1 border border-[var(--border-soft)] bg-[var(--bg-page)] hover:border-[var(--accent-warm)]"
                     >
-                      {fb.status === 'hidden' ? 'Hiện lại' : 'Ẩn review'}
+                      {fb.status === 'hidden' ? (en ? 'Unhide' : 'Hiện lại') : en ? 'Hide review' : 'Ẩn review'}
                     </button>
                   )}
                   <button
@@ -904,7 +956,7 @@ export default function AdminPage() {
                     onClick={() => handleDeleteFeedback(fb.id)}
                     className="px-2.5 py-1 border border-[var(--border-soft)] text-[#9e3333]"
                   >
-                    Xóa
+                    {en ? 'Delete' : 'Xóa'}
                   </button>
                 </div>
               </div>
@@ -913,7 +965,7 @@ export default function AdminPage() {
 
               {fb.adminReply && (
                 <div className="p-3 bg-[var(--bg-elevated)] border-l-2 border-[var(--accent-warm)]">
-                  <strong>Phản hồi ASTRIX:</strong> {fb.adminReply}
+                  <strong>{en ? 'ASTRIX Reply:' : 'Phản hồi ASTRIX:'}</strong> {fb.adminReply}
                 </div>
               )}
 
@@ -922,7 +974,7 @@ export default function AdminPage() {
                   type="text"
                   value={replyDrafts[fb.id] ?? ''}
                   onChange={(e) => setReplyDrafts({ ...replyDrafts, [fb.id]: e.target.value })}
-                  placeholder="Nhập câu trả lời của Admin..."
+                  placeholder={en ? 'Enter admin reply...' : 'Nhập câu trả lời của Admin...'}
                   className="flex-1 px-3 py-1.5 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 />
                 <button
@@ -937,7 +989,7 @@ export default function AdminPage() {
                   }}
                   className="btn-solid px-4 py-1.5 text-xs"
                 >
-                  Gửi trả lời
+                  {en ? 'Send Reply' : 'Gửi trả lời'}
                 </button>
               </div>
             </div>
@@ -990,44 +1042,50 @@ export default function AdminPage() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[var(--text-secondary)]">
-                Tổng hợp khách hàng theo số điện thoại. Xuất file CSV (UTF-8) để nhập thẳng vào Google Sheets hoặc Excel.
+                {en
+                  ? 'Customers grouped by phone number. Export UTF-8 CSV directly for Google Sheets or Excel.'
+                  : 'Tổng hợp khách hàng theo số điện thoại. Xuất file CSV (UTF-8) để nhập thẳng vào Google Sheets hoặc Excel.'}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     exportCsv(
-                      `astrix-khach-hang-${new Date().toISOString().slice(0, 10)}.csv`,
-                      ['Khách hàng', 'SĐT', 'Email', 'Địa chỉ', 'Số đơn', 'Tổng chi tiêu (VND)', 'Sản phẩm đã mua'],
+                      `astrix-${en ? 'customers' : 'khach-hang'}-${new Date().toISOString().slice(0, 10)}.csv`,
+                      en
+                        ? ['Customer', 'Phone', 'Email', 'Address', 'Orders', 'Total Spent (VND)', 'Purchased Items']
+                        : ['Khách hàng', 'SĐT', 'Email', 'Địa chỉ', 'Số đơn', 'Tổng chi tiêu (VND)', 'Sản phẩm đã mua'],
                       customers.map((c) => [c.name, c.phone, c.email, c.address, c.orderCount, c.totalSpent, c.items.join('; ')])
                     )
                   }
                   className="btn-solid px-4 py-2 text-xs"
                 >
-                  Xuất CSV Khách hàng (Google Sheets)
+                  {en ? 'Export Customers CSV (Google Sheets)' : 'Xuất CSV Khách hàng (Google Sheets)'}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     exportCsv(
-                      `astrix-don-hang-${new Date().toISOString().slice(0, 10)}.csv`,
-                      ['Mã đơn', 'Ngày đặt', 'Khách hàng', 'SĐT', 'Địa chỉ', 'Thanh toán', 'Tổng tiền (VND)', 'Trạng thái', 'Chi tiết món'],
+                      `astrix-${en ? 'orders' : 'don-hang'}-${new Date().toISOString().slice(0, 10)}.csv`,
+                      en
+                        ? ['Order ID', 'Date', 'Customer', 'Phone', 'Address', 'Payment', 'Total (VND)', 'Status', 'Items']
+                        : ['Mã đơn', 'Ngày đặt', 'Khách hàng', 'SĐT', 'Địa chỉ', 'Thanh toán', 'Tổng tiền (VND)', 'Trạng thái', 'Chi tiết món'],
                       orders.map((o) => [
                         o.id,
-                        new Date(o.createdAt).toLocaleString('vi-VN'),
+                        new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN'),
                         o.customerName,
                         o.phone,
                         o.address,
                         o.paymentMethod,
                         o.total,
-                        ORDER_STATUS_LABELS[o.status],
+                        statusLabel(o.status),
                         o.items.map((i) => `${i.name} x${i.qty}`).join('; ')
                       ])
                     )
                   }
                   className="btn-outline px-4 py-2 text-xs"
                 >
-                  Xuất CSV Đơn hàng
+                  {en ? 'Export Orders CSV' : 'Xuất CSV Đơn hàng'}
                 </button>
               </div>
             </div>
@@ -1036,11 +1094,11 @@ export default function AdminPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
                   <tr>
-                    <th className="p-3">Khách hàng</th>
-                    <th className="p-3">Liên hệ</th>
-                    <th className="p-3">Số đơn</th>
-                    <th className="p-3">Tổng chi tiêu</th>
-                    <th className="p-3">Sản phẩm đã mua</th>
+                    <th className="p-3">{en ? 'Customer' : 'Khách hàng'}</th>
+                    <th className="p-3">{en ? 'Contact' : 'Liên hệ'}</th>
+                    <th className="p-3">{en ? 'Orders' : 'Số đơn'}</th>
+                    <th className="p-3">{en ? 'Total Spent' : 'Tổng chi tiêu'}</th>
+                    <th className="p-3">{en ? 'Purchased Items' : 'Sản phẩm đã mua'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-soft)]">
@@ -1070,7 +1128,7 @@ export default function AdminPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               if (newVoucher.scope === 'product' && newVoucher.targetProductIds.length === 0) {
-                flashNotice('Vui lòng chọn ít nhất 1 sản phẩm áp dụng mã giảm giá.');
+                flashNotice(en ? 'Please select at least 1 product for this voucher.' : 'Vui lòng chọn ít nhất 1 sản phẩm áp dụng mã giảm giá.');
                 return;
               }
               try {
@@ -1092,52 +1150,54 @@ export default function AdminPage() {
                     minOrder: 300000,
                     note: ''
                   });
-                  flashNotice('Đã lưu mã voucher.');
+                  flashNotice(en ? 'Voucher saved.' : 'Đã lưu mã voucher.');
                 } else {
-                  flashNotice(data.message || 'Không thể lưu voucher.');
+                  flashNotice(data.message || (en ? 'Unable to save voucher.' : 'Không thể lưu voucher.'));
                 }
               } catch {
-                flashNotice('Lỗi kết nối khi lưu voucher.');
+                flashNotice(en ? 'Connection error while saving voucher.' : 'Lỗi kết nối khi lưu voucher.');
               }
             }}
             className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-4 text-xs"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
               <div>
-                <label className="block font-semibold mb-1">Mã Voucher *</label>
+                <label className="block font-semibold mb-1">{en ? 'Voucher Code *' : 'Mã Voucher *'}</label>
                 <input
                   required
                   value={newVoucher.code}
                   onChange={(e) => setNewVoucher({ ...newVoucher, code: e.target.value.toUpperCase() })}
-                  placeholder="VD: NOELRING20"
+                  placeholder={en ? 'e.g. NOELRING20' : 'VD: NOELRING20'}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)] uppercase"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Phạm vi áp dụng</label>
+                <label className="block font-semibold mb-1">{en ? 'Scope' : 'Phạm vi áp dụng'}</label>
                 <select
                   value={newVoucher.scope}
                   onChange={(e) => setNewVoucher({ ...newVoucher, scope: e.target.value as VoucherScope })}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 >
-                  <option value="all">Toàn cửa hàng</option>
-                  <option value="category">Theo danh mục (VD: Nhẫn)</option>
-                  <option value="product">Theo sản phẩm cụ thể</option>
+                  <option value="all">{en ? 'Entire store' : 'Toàn cửa hàng'}</option>
+                  <option value="category">{en ? 'By category (e.g. Rings)' : 'Theo danh mục (VD: Nhẫn)'}</option>
+                  <option value="product">{en ? 'Specific products' : 'Theo sản phẩm cụ thể'}</option>
                 </select>
               </div>
               <div>
-                <label className="block font-semibold mb-1">Loại giảm</label>
+                <label className="block font-semibold mb-1">{en ? 'Discount Type' : 'Loại giảm'}</label>
                 <select
                   value={newVoucher.type}
                   onChange={(e) => setNewVoucher({ ...newVoucher, type: e.target.value as 'percent' | 'fixed' })}
                   className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
                 >
-                  <option value="percent">Theo %</option>
-                  <option value="fixed">Số tiền cố định (VNĐ)</option>
+                  <option value="percent">{en ? 'Percentage (%)' : 'Theo %'}</option>
+                  <option value="fixed">{en ? 'Fixed amount (VND)' : 'Số tiền cố định (VNĐ)'}</option>
                 </select>
               </div>
               <div>
-                <label className="block font-semibold mb-1">Giá trị ({newVoucher.type === 'percent' ? '%' : 'đ'})</label>
+                <label className="block font-semibold mb-1">
+                  {en ? 'Value' : 'Giá trị'} ({newVoucher.type === 'percent' ? '%' : 'đ'})
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -1148,7 +1208,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Đơn tối thiểu (VNĐ)</label>
+                <label className="block font-semibold mb-1">{en ? 'Min Order (VND)' : 'Đơn tối thiểu (VNĐ)'}</label>
                 <input
                   type="number"
                   min={0}
@@ -1159,18 +1219,18 @@ export default function AdminPage() {
                 />
               </div>
               <button type="submit" className="btn-solid px-4 py-2 text-xs">
-                + Lưu Voucher
+                {en ? '+ Save Voucher' : '+ Lưu Voucher'}
               </button>
             </div>
 
             {newVoucher.scope === 'category' && (
               <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border-soft)]">
-                <span className="font-semibold">Chọn danh mục được giảm:</span>
+                <span className="font-semibold">{en ? 'Select discounted category:' : 'Chọn danh mục được giảm:'}</span>
                 {[
-                  { id: 'necklaces', label: 'Vòng cổ' },
-                  { id: 'bracelets', label: 'Vòng tay' },
-                  { id: 'rings', label: 'Nhẫn' },
-                  { id: 'earrings', label: 'Khuyên tai' }
+                  { id: 'necklaces', label: en ? 'Necklaces' : 'Vòng cổ' },
+                  { id: 'bracelets', label: en ? 'Bracelets' : 'Vòng tay' },
+                  { id: 'rings', label: en ? 'Rings' : 'Nhẫn' },
+                  { id: 'earrings', label: en ? 'Earrings' : 'Khuyên tai' }
                 ].map((cat) => (
                   <label key={cat.id} className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -1187,7 +1247,9 @@ export default function AdminPage() {
 
             {newVoucher.scope === 'product' && (
               <div className="pt-2 border-t border-[var(--border-soft)] space-y-2">
-                <div className="font-semibold">Chọn các sản phẩm được áp dụng mã này:</div>
+                <div className="font-semibold">
+                  {en ? 'Select eligible products for this voucher:' : 'Chọn các sản phẩm được áp dụng mã này:'}
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {products.map((p) => {
                     const checked = newVoucher.targetProductIds.includes(p.id);
@@ -1222,28 +1284,29 @@ export default function AdminPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[var(--bg-elevated)] border-b border-[var(--border-soft)] uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th className="p-3">Mã</th>
-                  <th className="p-3">Phạm vi áp dụng</th>
-                  <th className="p-3">Mức giảm</th>
-                  <th className="p-3">Đơn tối thiểu</th>
-                  <th className="p-3">Trạng thái</th>
-                  <th className="p-3 text-right">Thao tác</th>
+                  <th className="p-3">{en ? 'Code' : 'Mã'}</th>
+                  <th className="p-3">{en ? 'Scope' : 'Phạm vi áp dụng'}</th>
+                  <th className="p-3">{en ? 'Discount' : 'Mức giảm'}</th>
+                  <th className="p-3">{en ? 'Min Order' : 'Đơn tối thiểu'}</th>
+                  <th className="p-3">{en ? 'Status' : 'Trạng thái'}</th>
+                  <th className="p-3 text-right">{en ? 'Actions' : 'Thao tác'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-soft)]">
                 {vouchers.map((v) => {
-                  const catNames: Record<string, string> = {
-                    necklaces: 'Vòng cổ',
-                    bracelets: 'Vòng tay',
-                    rings: 'Nhẫn',
-                    earrings: 'Khuyên tai'
-                  };
+                  const catNames: Record<string, string> = en
+                    ? { necklaces: 'Necklaces', bracelets: 'Bracelets', rings: 'Rings', earrings: 'Earrings' }
+                    : { necklaces: 'Vòng cổ', bracelets: 'Vòng tay', rings: 'Nhẫn', earrings: 'Khuyên tai' };
                   const scopeLabel =
                     v.scope === 'category'
-                      ? `Danh mục: ${catNames[v.targetCategory || ''] || v.targetCategory}`
+                      ? `${en ? 'Category' : 'Danh mục'}: ${catNames[v.targetCategory || ''] || v.targetCategory}`
                       : v.scope === 'product'
-                        ? `${v.targetProductIds?.length || 0} sản phẩm chỉ định`
-                        : 'Toàn cửa hàng';
+                        ? en
+                          ? `${v.targetProductIds?.length || 0} selected products`
+                          : `${v.targetProductIds?.length || 0} sản phẩm chỉ định`
+                        : en
+                          ? 'Entire store'
+                          : 'Toàn cửa hàng';
                   return (
                     <tr key={v.code}>
                       <td className="p-3 font-bold">{v.code}</td>
@@ -1261,20 +1324,20 @@ export default function AdminPage() {
                             });
                             const data = await res.json();
                             if (data.ok) setVouchers(data.vouchers);
-                            else flashNotice(data.message || 'Không thể đổi trạng thái mã.');
+                            else flashNotice(data.message || (en ? 'Unable to toggle voucher status.' : 'Không thể đổi trạng thái mã.'));
                           }}
                           className={`px-2 py-1 border text-[11px] font-semibold ${
                             v.active ? 'bg-[var(--bg-elevated)] border-[var(--accent-warm)]' : 'opacity-50 border-[var(--border-soft)]'
                           }`}
                         >
-                          {v.active ? 'Đang bật' : 'Đã tắt'}
+                          {v.active ? (en ? 'Active' : 'Đang bật') : en ? 'Disabled' : 'Đã tắt'}
                         </button>
                       </td>
                       <td className="p-3 text-right">
                         <button
                           type="button"
                           onClick={async () => {
-                            if (!window.confirm(`Xóa mã voucher "${v.code}"?`)) return;
+                            if (!window.confirm(en ? `Delete voucher "${v.code}"?` : `Xóa mã voucher "${v.code}"?`)) return;
                             const res = await fetch('/api/vouchers', {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
@@ -1283,14 +1346,14 @@ export default function AdminPage() {
                             const data = await res.json();
                             if (data.ok) {
                               setVouchers(data.vouchers);
-                              flashNotice(`Đã xóa mã ${v.code}`);
+                              flashNotice(en ? `Deleted voucher ${v.code}` : `Đã xóa mã ${v.code}`);
                             } else {
-                              flashNotice(data.message || 'Không thể xóa mã.');
+                              flashNotice(data.message || (en ? 'Unable to delete voucher.' : 'Không thể xóa mã.'));
                             }
                           }}
                           className="text-red-700 underline text-[11px]"
                         >
-                          Xóa
+                          {en ? 'Delete' : 'Xóa'}
                         </button>
                       </td>
                     </tr>
@@ -1306,7 +1369,9 @@ export default function AdminPage() {
       {tab === 'settings' && settings && (
         <form onSubmit={handleSaveSettings} className="max-w-2xl p-6 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-4 text-xs">
           <div className="space-y-1">
-            <label className="font-semibold uppercase tracking-wider">Banner khuyến mãi theo dịp (Hiển thị trên đầu trang)</label>
+            <label className="font-semibold uppercase tracking-wider">
+              {en ? 'Seasonal Promo Banner (Top of page)' : 'Banner khuyến mãi theo dịp (Hiển thị trên đầu trang)'}
+            </label>
             <input
               type="text"
               value={settings.promoBanner}
@@ -1316,7 +1381,9 @@ export default function AdminPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider">Link Zalo hỗ trợ</label>
+              <label className="font-semibold uppercase tracking-wider">
+                {en ? 'Zalo Support URL' : 'Link Zalo hỗ trợ'}
+              </label>
               <input
                 type="url"
                 value={settings.zaloUrl}
@@ -1325,7 +1392,9 @@ export default function AdminPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider">Link Messenger hỗ trợ</label>
+              <label className="font-semibold uppercase tracking-wider">
+                {en ? 'Messenger Support URL' : 'Link Messenger hỗ trợ'}
+              </label>
               <input
                 type="url"
                 value={settings.messengerUrl}
@@ -1343,7 +1412,9 @@ export default function AdminPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider">Email CSKH</label>
+              <label className="font-semibold uppercase tracking-wider">
+                {en ? 'Support Email' : 'Email CSKH'}
+              </label>
               <input
                 type="email"
                 value={settings.storeEmail}
@@ -1352,7 +1423,9 @@ export default function AdminPage() {
               />
             </div>
           </div>
-          <button type="submit" className="btn-solid px-6 py-2.5 text-xs">Lưu cài đặt</button>
+          <button type="submit" className="btn-solid px-6 py-2.5 text-xs">
+            {en ? 'Save Settings' : 'Lưu cài đặt'}
+          </button>
         </form>
       )}
     </div>
