@@ -61,7 +61,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-[var(--text-secondary)]">
+        <div className="pt-6 sm:pr-16 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-[var(--text-secondary)]">
           <span>
             {en
               ? '© 2026 ASTRIX Jewelry Studio. Handcrafted 925 sterling silver.'
