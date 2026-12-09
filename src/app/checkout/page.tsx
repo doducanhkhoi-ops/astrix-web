@@ -421,10 +421,10 @@ export default function CheckoutPage() {
               </button>
             </div>
             {voucherError && (
-              <div className="text-[11px] text-[#9e2a2b] font-medium">{voucherError}</div>
+              <div className="text-[11px] text-[var(--accent-crimson)] font-medium">{voucherError}</div>
             )}
             {appliedVoucher && (
-              <div className="flex items-center justify-between text-[11px] text-[#2c5e3b] font-semibold">
+              <div className="flex items-center justify-between text-[11px] text-[var(--accent-success)] font-semibold">
                 <span>{en ? `Using ${appliedVoucher.code}` : `Đang dùng mã ${appliedVoucher.code}`} (-{formatVND(discount)})</span>
                 <button type="button" onClick={() => { setAppliedVoucher(null); setVoucherInput(''); setVoucherError(''); }} className="underline">
                   {en ? 'Remove' : 'Bỏ mã'}
@@ -439,7 +439,7 @@ export default function CheckoutPage() {
               <span>{formatVND(cartSubtotal)}</span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-[#2c5e3b] font-semibold">
+              <div className="flex justify-between text-[var(--accent-success)] font-semibold">
                 <span>{en ? 'Discount' : 'Giảm giá'} ({appliedVoucher?.code})</span>
                 <span>-{formatVND(discount)}</span>
               </div>

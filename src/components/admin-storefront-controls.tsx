@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AstrixProduct, CategoryId, formatVND } from '@/data/catalog';
 import { useStore } from '@/context/store-context';
+import { uploadAdminAsset, UploadKind } from '@/lib/upload-client';
 
 export interface AdminProductEditorModalProps {
   open: boolean;
@@ -36,6 +37,8 @@ export function AdminProductEditorModal({
   const [stock, setStock] = useState(12);
   const [image, setImage] = useState('/astrix-sample-images/products/1_main.jpg');
   const [hoverImage, setHoverImage] = useState('/astrix-sample-images/products/1_hover.jpg');
+  const [model3dUrl, setModel3dUrl] = useState('');
+  const [uploadingKind, setUploadingKind] = useState<'image' | 'hoverImage' | 'model3d' | null>(null);
   const [shortDesc, setShortDesc] = useState('');
   const [shortDescEn, setShortDescEn] = useState('');
   const [charmSupported, setCharmSupported] = useState(true);
@@ -53,6 +56,7 @@ export function AdminProductEditorModal({
       setStock(initialProduct.stock ?? 10);
       setImage(initialProduct.image);
       setHoverImage(initialProduct.hoverImage || initialProduct.image);
+      setModel3dUrl(initialProduct.model3dUrl || '');
       setShortDesc(initialProduct.shortDesc || '');
       setShortDescEn(initialProduct.shortDescEn || '');
       setCharmSupported(initialProduct.charmSupported);
@@ -67,6 +71,7 @@ export function AdminProductEditorModal({
       setStock(12);
       setImage('/astrix-sample-images/products/1_main.jpg');
       setHoverImage('/astrix-sample-images/products/1_hover.jpg');
+      setModel3dUrl('');
       setShortDesc('');
       setShortDescEn('');
       setCharmSupported(defaultCategory === 'necklaces' || defaultCategory === 'bracelets');
@@ -92,6 +97,22 @@ export function AdminProductEditorModal({
     setBadge(`-${pct}%`);
   };
 
+  const handleFileUpload = async (file: File | undefined, target: 'image' | 'hoverImage' | 'model3d') => {
+    if (!file) return;
+    const kind: UploadKind = target === 'model3d' ? 'model3d' : 'image';
+    setUploadingKind(target);
+    const res = await uploadAdminAsset(file, kind);
+    setUploadingKind(null);
+    if (!res.ok) {
+      showToast(res.message);
+      return;
+    }
+    if (target === 'image') setImage(res.url);
+    else if (target === 'hoverImage') setHoverImage(res.url);
+    else setModel3dUrl(res.url);
+    showToast('Đã tải tệp lên thành công.');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -112,6 +133,7 @@ export function AdminProductEditorModal({
           stock,
           image,
           hoverImage,
+          model3dUrl,
           shortDesc,
           shortDescEn,
           charmSupported,
@@ -290,21 +312,90 @@ export function AdminProductEditorModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold mb-1">Ảnh chính</label>
-            <input
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-            />
+            <label className="block font-semibold mb-1">Hình ảnh sản phẩm</label>
+            <div className="flex gap-1.5">
+              <input
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+                className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+              <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                {uploadingKind === 'image' ? 'Đang tải...' : 'Import'}
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  className="sr-only"
+                  disabled={uploadingKind !== null}
+                  onChange={(e) => {
+                    void handleFileUpload(e.target.files?.[0], 'image');
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
           </div>
           <div>
             <label className="block font-semibold mb-1">Ảnh khi đeo (Hover)</label>
-            <input
-              value={hoverImage}
-              onChange={(e) => setHoverImage(e.target.value)}
-              className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-            />
+            <div className="flex gap-1.5">
+              <input
+                value={hoverImage}
+                onChange={(e) => setHoverImage(e.target.value)}
+                className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+              <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                {uploadingKind === 'hoverImage' ? 'Đang tải...' : 'Import'}
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  className="sr-only"
+                  disabled={uploadingKind !== null}
+                  onChange={(e) => {
+                    void handleFileUpload(e.target.files?.[0], 'hoverImage');
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
           </div>
+        </div>
+
+        <div>
+          <label className="block font-semibold mb-1">File mô hình 3D (Studio 3D)</label>
+          <div className="flex gap-1.5">
+            <input
+              value={model3dUrl}
+              onChange={(e) => setModel3dUrl(e.target.value)}
+              placeholder="URL hoặc tải file .glb / .gltf..."
+              className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+            />
+            <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+              {uploadingKind === 'model3d' ? 'Đang tải...' : 'Import 3D'}
+              <input
+                type="file"
+                accept=".glb,.gltf"
+                className="sr-only"
+                disabled={uploadingKind !== null}
+                onChange={(e) => {
+                  void handleFileUpload(e.target.files?.[0], 'model3d');
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {model3dUrl && (
+              <button
+                type="button"
+                onClick={() => setModel3dUrl('')}
+                className="px-2.5 py-2 border border-[var(--border-soft)] text-[11px] text-[var(--accent-crimson)]"
+              >
+                Xóa
+              </button>
+            )}
+          </div>
+          <p className="text-[10px] text-[var(--text-secondary)] mt-1">
+            Định dạng .GLB (khuyến nghị) hoặc .GLTF · Tối đa 15MB · Tự động cập nhật lên Studio 3D.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -331,7 +422,7 @@ export function AdminProductEditorModal({
 
         <div className="flex items-center justify-between pt-2 border-t border-[var(--border-soft)]">
           {mode === 'edit' && initialProduct ? (
-            <button type="button" onClick={handleDelete} className="text-[#9e2a2b] font-semibold underline">
+            <button type="button" onClick={handleDelete} className="text-[var(--accent-crimson)] font-semibold underline">
               Xóa sản phẩm này
             </button>
           ) : (

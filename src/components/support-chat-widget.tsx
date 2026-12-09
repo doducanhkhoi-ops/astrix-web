@@ -136,9 +136,9 @@ export function SupportChatWidget() {
       {/* AI Chatbox Drawer */}
       {open && (
         <div className="w-[calc(100vw-2rem)] sm:w-[375px] h-[500px] max-h-[78vh] bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-2xl flex flex-col overflow-hidden morph-enter">
-          <div className="px-4 py-3 bg-[var(--accent-warm)] text-[#fffdf9] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 bg-[var(--accent-warm)] text-[var(--on-accent)] flex items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.18em] text-[#e7ddd1]">ASTRIX Studio</div>
+              <div className="text-[10px] uppercase tracking-[0.18em] opacity-80">ASTRIX Studio</div>
               <div className="font-display text-lg font-semibold leading-tight">Hỗ trợ trực tuyến</div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -146,7 +146,7 @@ export function SupportChatWidget() {
                 href={zaloUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2 py-1 text-[10px] font-bold border border-white/25 hover:bg-white/15"
+                className="px-2 py-1 text-[10px] font-bold border border-current/25 hover:opacity-80"
               >
                 Zalo
               </a>
@@ -154,7 +154,7 @@ export function SupportChatWidget() {
                 href={messengerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2 py-1 text-[10px] font-bold border border-white/25 hover:bg-white/15"
+                className="px-2 py-1 text-[10px] font-bold border border-current/25 hover:opacity-80"
               >
                 Messenger
               </a>
@@ -162,7 +162,7 @@ export function SupportChatWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng chatbox"
-                className="w-7 h-7 flex items-center justify-center border border-white/20 text-sm hover:bg-white/10"
+                className="w-7 h-7 flex items-center justify-center border border-current/25 text-sm hover:opacity-80"
               >
                 ×
               </button>
@@ -175,7 +175,7 @@ export function SupportChatWidget() {
                 <div
                   className={`max-w-[88%] px-3 py-2 text-xs leading-relaxed whitespace-pre-line ${
                     m.role === 'user'
-                      ? 'bg-[var(--accent-warm)] text-[#fffdf9]'
+                      ? 'bg-[var(--accent-warm)] text-[var(--on-accent)]'
                       : 'bg-[var(--bg-card)] border border-[var(--border-soft)] text-[var(--text-primary)]'
                   }`}
                 >
@@ -255,7 +255,7 @@ export function SupportChatWidget() {
         onClick={() => setOpen((v) => !v)}
         title="Hỗ trợ & Tư vấn ASTRIX"
         aria-label="Mở hộp thoại tư vấn ASTRIX"
-        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[var(--accent-warm)] text-[#fffdf9] border border-[#fffdf9]/25 shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+        className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[var(--accent-warm)] text-[var(--on-accent)] border border-[var(--border-soft)] shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
       >
         {open ? (
           <span className="text-lg leading-none">×</span>

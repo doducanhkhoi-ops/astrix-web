@@ -79,7 +79,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim() || 'G-QRNHG5SRXQ';
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${nangGaret.variable} ${nangUniNeue.variable}`}>
+    <html
+      lang="vi"
+      suppressHydrationWarning
+      className={`${beVietnamPro.variable} ${nangGaret.variable} ${nangUniNeue.variable}`}
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('astrix_theme_v1');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;}}catch(e){}})();`
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col">
         <StoreProvider>
           <Suspense fallback={<div className="h-28 bg-[var(--bg-page)] border-b border-[var(--border-soft)]" />}>

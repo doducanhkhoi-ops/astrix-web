@@ -194,7 +194,7 @@ export function QuickCustomizeModal({ product, onClose }: QuickCustomizeModalPro
                       onClick={() => setSelectedVariantId(v.id)}
                       className={`flex items-center gap-2 px-3 py-2 text-xs border text-left transition-colors ${
                         active
-                          ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)] font-semibold'
+                          ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)] font-semibold'
                           : 'bg-[var(--bg-page)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
                       }`}
                     >
@@ -222,7 +222,7 @@ export function QuickCustomizeModal({ product, onClose }: QuickCustomizeModalPro
                   onClick={() => setSize(s)}
                   className={`px-3 py-1.5 text-xs border transition-colors ${
                     size === s
-                      ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)] font-semibold'
+                      ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)] font-semibold'
                       : 'bg-[var(--bg-page)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
                   }`}
                 >
@@ -299,7 +299,7 @@ export function QuickCustomizeModal({ product, onClose }: QuickCustomizeModalPro
                           type="button"
                           onClick={() => incrementCharm(c.id)}
                           aria-label={`Thêm ${c.name}`}
-                          className="w-6 h-6 flex items-center justify-center border border-[var(--accent-warm)] bg-[var(--accent-warm)] text-[#fffdf9] font-bold"
+                          className="w-6 h-6 flex items-center justify-center border border-[var(--accent-warm)] bg-[var(--accent-warm)] text-[var(--on-accent)] font-bold"
                         >
                           +
                         </button>

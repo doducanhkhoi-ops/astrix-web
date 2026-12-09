@@ -186,11 +186,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const validCharms = catalogProd.charmSupported
-        ? rawCharmIds
-            .map((cid) => ASTRIX_CHARMS.find((c) => c.id === cid))
-            .filter((c): c is NonNullable<typeof c> => Boolean(c))
-        : [];
+      const validCharms =
+        catalogProd.charmSupported || Boolean(catalogProd.model3dUrl)
+          ? rawCharmIds
+              .map((cid) => ASTRIX_CHARMS.find((c) => c.id === cid))
+              .filter((c): c is NonNullable<typeof c> => Boolean(c))
+          : [];
 
       const charmFee = validCharms.reduce((s, ch) => s + ch.price, 0);
       const unitPrice = Math.max(0, Math.round(base + charmFee));

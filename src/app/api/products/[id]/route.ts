@@ -56,6 +56,10 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       image: patch.image !== undefined && patch.image.trim() ? patch.image.trim() : cur.image,
       hoverImage: patch.hoverImage !== undefined && patch.hoverImage.trim() ? patch.hoverImage.trim() : cur.hoverImage,
       charmSupported: patch.charmSupported !== undefined ? Boolean(patch.charmSupported) : cur.charmSupported,
+      model3dUrl:
+        patch.model3dUrl !== undefined
+          ? patch.model3dUrl.trim() || undefined
+          : cur.model3dUrl,
       dualMaterial: false
     });
 

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   ASTRIX_CHARMS,
@@ -13,6 +14,7 @@ import {
 
 export interface StudioThreeCanvasProps {
   baseId: string;
+  model3dUrl?: string;
   size?: string;
   material?: string;
   charmIds: string[];
@@ -674,6 +676,7 @@ function findDragTarget(
 
 export function StudioThreeCanvas({
   baseId,
+  model3dUrl,
   size = '15cm',
   charmIds,
   charmAnglesDeg,
@@ -1032,16 +1035,52 @@ export function StudioThreeCanvas({
 
     activeCurveRef.current = curve;
 
-    const tubeRadius = isBeadedStoneBracelet ? 0.022 : isNecklace ? 0.025 : 0.036;
-    const smoothBand = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 160, tubeRadius, 28, true),
-      silverMat
-    );
-    group.add(smoothBand);
+    let cancelled = false;
+    const customModelContainer = new THREE.Group();
+    if (model3dUrl) {
+      group.add(customModelContainer);
+      const loader = new GLTFLoader();
+      loader.load(
+        model3dUrl,
+        (gltf) => {
+          if (cancelled) {
+            disposeGroupContents(gltf.scene);
+            return;
+          }
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const sizeVec = new THREE.Vector3();
+          const centerVec = new THREE.Vector3();
+          box.getSize(sizeVec);
+          box.getCenter(centerVec);
+          const maxDim = Math.max(sizeVec.x, sizeVec.y, sizeVec.z, 0.001);
+          const scale = 2.35 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.copy(centerVec.multiplyScalar(-scale));
+          customModelContainer.add(model);
+        },
+        undefined,
+        () => {
+          if (cancelled) return;
+          const fallbackBand = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 160, 0.036, 28, true),
+            silverMat
+          );
+          customModelContainer.add(fallbackBand);
+        }
+      );
+    } else {
+      const tubeRadius = isBeadedStoneBracelet ? 0.022 : isNecklace ? 0.025 : 0.036;
+      const smoothBand = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 160, tubeRadius, 28, true),
+        silverMat
+      );
+      group.add(smoothBand);
 
-    // Khóa cầu bạc 925 ở đỉnh trên
-    const topClaspPt = curve.getPointAt(0.5);
-    addSphericalClasp(group, topClaspPt.x, topClaspPt.y, silverMat);
+      // Khóa cầu bạc 925 ở đỉnh trên
+      const topClaspPt = curve.getPointAt(0.5);
+      addSphericalClasp(group, topClaspPt.x, topClaspPt.y, silverMat);
+    }
 
     const hitMat = new THREE.MeshBasicMaterial({
       transparent: true,
@@ -1207,8 +1246,8 @@ export function StudioThreeCanvas({
         : 4.95;
     defaultFitDistRef.current = baseFitDist;
 
-    if (lastFittedBaseRef.current !== baseId) {
-      lastFittedBaseRef.current = baseId;
+    if (lastFittedBaseRef.current !== `${baseId}:${model3dUrl || ''}`) {
+      lastFittedBaseRef.current = `${baseId}:${model3dUrl || ''}`;
       controls.target.set(0, 0, 0);
       camera.position.set(0, 0.1, baseFitDist);
       controls.update();
@@ -1220,7 +1259,11 @@ export function StudioThreeCanvas({
         controls.update();
       }
     }
-  }, [baseId, size, isBeadedStoneBracelet, charmIdsKey, engraving]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [baseId, model3dUrl, size, isBeadedStoneBracelet, charmIdsKey, engraving]);
 
   useEffect(() => {
     const curve = activeCurveRef.current;

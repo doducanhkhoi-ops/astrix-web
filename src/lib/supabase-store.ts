@@ -13,7 +13,12 @@ import type {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const I18N_MARKER = '\n<!--astrix_i18n:';
 
-function extractCraftNoteI18n(raw: string): { craftNote: string; nameEn?: string; shortDescEn?: string } {
+function extractCraftNoteI18n(raw: string): {
+  craftNote: string;
+  nameEn?: string;
+  shortDescEn?: string;
+  model3dUrl?: string;
+} {
   const idx = raw.indexOf(I18N_MARKER);
   if (idx === -1) return { craftNote: raw };
   const craftNote = raw.slice(0, idx);
@@ -25,19 +30,30 @@ function extractCraftNoteI18n(raw: string): { craftNote: string; nameEn?: string
     return {
       craftNote,
       nameEn: typeof parsed.nameEn === 'string' ? parsed.nameEn : undefined,
-      shortDescEn: typeof parsed.shortDescEn === 'string' ? parsed.shortDescEn : undefined
+      shortDescEn: typeof parsed.shortDescEn === 'string' ? parsed.shortDescEn : undefined,
+      model3dUrl: typeof parsed.model3dUrl === 'string' ? parsed.model3dUrl : undefined
     };
   } catch {
     return { craftNote };
   }
 }
 
-function packCraftNoteI18n(craftNote: string, nameEn?: string, shortDescEn?: string): string {
+function packCraftNoteI18n(
+  craftNote: string,
+  nameEn?: string,
+  shortDescEn?: string,
+  model3dUrl?: string
+): string {
   const cleanNote = extractCraftNoteI18n(craftNote || '').craftNote;
   const n = nameEn?.trim();
   const d = shortDescEn?.trim();
-  if (!n && !d) return cleanNote;
-  return `${cleanNote}${I18N_MARKER}${JSON.stringify({ ...(n ? { nameEn: n } : {}), ...(d ? { shortDescEn: d } : {}) })}-->`;
+  const m = model3dUrl?.trim();
+  if (!n && !d && !m) return cleanNote;
+  return `${cleanNote}${I18N_MARKER}${JSON.stringify({
+    ...(n ? { nameEn: n } : {}),
+    ...(d ? { shortDescEn: d } : {}),
+    ...(m ? { model3dUrl: m } : {})
+  })}-->`;
 }
 
 function mapProductRow(r: any): AdminProduct {
@@ -58,6 +74,7 @@ function mapProductRow(r: any): AdminProduct {
     sizes: Array.isArray(r.sizes) ? r.sizes : [],
     defaultSize: r.default_size || '',
     charmSupported: Boolean(r.charm_supported),
+    model3dUrl: r.model_3d_url || parsedI18n.model3dUrl,
     badge: r.badge || 'Mới',
     giftOccasion: r.gift_occasion || undefined,
     shortDesc: r.short_desc || '',
@@ -93,7 +110,7 @@ function mapProductToRow(p: AdminProduct, sortOrder?: number) {
     badge: p.badge,
     gift_occasion: p.giftOccasion || null,
     short_desc: p.shortDesc,
-    craft_note: packCraftNoteI18n(p.craftNote || '', p.nameEn, p.shortDescEn),
+    craft_note: packCraftNoteI18n(p.craftNote || '', p.nameEn, p.shortDescEn, p.model3dUrl),
     set_items: p.setItems || [],
     stone_variants: p.stoneVariants || [],
     stock: Math.max(0, Math.round(p.stock)),

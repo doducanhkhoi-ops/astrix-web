@@ -83,6 +83,9 @@ interface StoreContextValue {
   showToast: (msg: string) => void;
   lang: 'vi' | 'en';
   setLang: (lang: 'vi' | 'en') => void;
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
+  toggleTheme: () => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -93,6 +96,7 @@ const RECENT_KEY = 'astrix_recent_v1';
 const BUILDS_KEY = 'astrix_saved_builds_v1';
 const USER_KEY = 'astrix_user_v1';
 const LANG_KEY = 'astrix_lang_v1';
+const THEME_KEY = 'astrix_theme_v1';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -101,6 +105,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [savedBuilds, setSavedBuilds] = useState<SavedStudioBuild[]>([]);
   const [user, setUser] = useState<AstrixUser | null>(null);
   const [lang, setLangState] = useState<'vi' | 'en'>('vi');
+  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
   const [hydrated, setHydrated] = useState(false);
 
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
@@ -152,6 +157,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (rawLang === 'en' || rawLang === 'vi') {
         setLangState(rawLang);
         document.documentElement.lang = rawLang;
+      }
+      const rawTheme = localStorage.getItem(THEME_KEY);
+      if (rawTheme === 'dark' || rawTheme === 'light') {
+        setThemeState(rawTheme);
+        document.documentElement.dataset.theme = rawTheme;
+      } else if (document.documentElement.dataset.theme === 'dark') {
+        setThemeState('dark');
       }
     } catch {
       // Ignore storage errors
@@ -421,6 +433,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(LANG_KEY, nextLang);
         document.documentElement.lang = nextLang;
       } catch {}
+    },
+    theme,
+    setTheme: (nextTheme: 'light' | 'dark') => {
+      setThemeState(nextTheme);
+      try {
+        localStorage.setItem(THEME_KEY, nextTheme);
+        document.documentElement.dataset.theme = nextTheme;
+      } catch {}
+    },
+    toggleTheme: () => {
+      setThemeState((prev) => {
+        const nextTheme = prev === 'dark' ? 'light' : 'dark';
+        try {
+          localStorage.setItem(THEME_KEY, nextTheme);
+          document.documentElement.dataset.theme = nextTheme;
+        } catch {}
+        return nextTheme;
+      });
     }
   };
 

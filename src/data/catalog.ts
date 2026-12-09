@@ -44,6 +44,7 @@ export interface AstrixProduct {
   sizes: string[];
   defaultSize: string;
   charmSupported: boolean;
+  model3dUrl?: string;
   badge: string;
   shortDesc: string;
   shortDescEn?: string;

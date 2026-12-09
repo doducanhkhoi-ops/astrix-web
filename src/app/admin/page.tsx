@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CategoryId, VoucherScope, formatVND } from '@/data/catalog';
 import { useStore } from '@/context/store-context';
 import type { AdminProduct, FeedbackRecord, OrderRecord, OrderStatus, StoreSettings, VoucherRecord } from '@/lib/server-db';
+import { uploadAdminAsset, UploadKind } from '@/lib/upload-client';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'vouchers' | 'feedback' | 'settings';
 
@@ -55,6 +56,7 @@ export default function AdminPage() {
 
   // New product form state
   const [showAddForm, setShowAddForm] = useState(false);
+  const [uploadingField, setUploadingField] = useState<'image' | 'hoverImage' | 'model3d' | string | null>(null);
   const [newProd, setNewProd] = useState({
     name: '',
     sku: '',
@@ -65,6 +67,7 @@ export default function AdminPage() {
     badge: 'Mới',
     image: '/astrix-sample-images/products/1_main.jpg',
     hoverImage: '/astrix-sample-images/products/1_hover.jpg',
+    model3dUrl: '',
     shortDesc: '',
     charmSupported: true,
     dualMaterial: false
@@ -169,6 +172,7 @@ export default function AdminPage() {
         badge: 'Mới',
         image: '/astrix-sample-images/products/1_main.jpg',
         hoverImage: '/astrix-sample-images/products/1_hover.jpg',
+        model3dUrl: '',
         shortDesc: '',
         charmSupported: true,
         dualMaterial: false
@@ -177,6 +181,35 @@ export default function AdminPage() {
     } else {
       flashNotice(data.message || (en ? 'Unable to add product.' : 'Không thể thêm sản phẩm.'));
     }
+  };
+
+  const handleUploadNewProdFile = async (
+    file: File | undefined,
+    field: 'image' | 'hoverImage' | 'model3d'
+  ) => {
+    if (!file) return;
+    const kind: UploadKind = field === 'model3d' ? 'model3d' : 'image';
+    setUploadingField(field);
+    const res = await uploadAdminAsset(file, kind, en);
+    setUploadingField(null);
+    if (!res.ok) {
+      flashNotice(res.message);
+      return;
+    }
+    setNewProd((prev) => ({ ...prev, [field === 'model3d' ? 'model3dUrl' : field]: res.url }));
+    flashNotice(en ? 'File uploaded successfully.' : 'Đã tải tệp lên thành công.');
+  };
+
+  const handleUploadExistingModel3d = async (productId: string, file: File | undefined) => {
+    if (!file) return;
+    setUploadingField(`row-3d-${productId}`);
+    const res = await uploadAdminAsset(file, 'model3d', en);
+    setUploadingField(null);
+    if (!res.ok) {
+      flashNotice(res.message);
+      return;
+    }
+    await handleUpdateProduct(productId, { model3dUrl: res.url });
   };
 
   const handleUpdateProduct = async (id: string, patch: Partial<AdminProduct> & { clearOriginalPrice?: boolean }) => {
@@ -338,7 +371,7 @@ export default function AdminPage() {
           </div>
 
           {authError && (
-            <div className="p-3 bg-[#fff1f0] border border-[#d67a7a] text-xs text-[#8f2929]">{authError}</div>
+            <div className="p-3 bg-[var(--accent-crimson-soft)] border-[var(--accent-crimson)] text-xs text-[var(--accent-crimson-dark)]">{authError}</div>
           )}
 
           <div className="space-y-1.5">
@@ -399,7 +432,9 @@ export default function AdminPage() {
     );
   }
 
-  const paidOrders = orders.filter((o) => o.paymentStatus === 'paid' && o.status !== 'cancelled');
+  const paidOrders = orders.filter(
+    (o) => o.status !== 'cancelled' && (o.paymentStatus === 'paid' || o.status === 'delivered')
+  );
   const paidRevenue = paidOrders.reduce((sum, o) => sum + o.total, 0);
   const awaitingPaymentOrders = orders.filter(
     (o) => o.paymentStatus !== 'paid' && o.status === 'pending' && o.paymentMethod !== 'COD'
@@ -453,7 +488,7 @@ export default function AdminPage() {
           { id: 'overview', label: en ? 'Overview' : 'Tổng quan' },
           { id: 'products', label: en ? `Products (${products.length})` : `Hàng hóa (${products.length})` },
           { id: 'orders', label: en ? `Orders (${orders.length})` : `Đơn hàng (${orders.length})` },
-          { id: 'customers', label: en ? 'Customers & Export' : 'Khách hàng & Xuất Sheet' },
+          { id: 'customers', label: en ? 'Customers' : 'Khách hàng' },
           { id: 'vouchers', label: en ? `Vouchers (${vouchers.length})` : `Voucher (${vouchers.length})` },
           { id: 'feedback', label: en ? `Feedback & AI Chat (${openFeedbacks} new)` : `Phản hồi & Chat AI (${openFeedbacks} mới)` },
           { id: 'settings', label: en ? 'Store Settings' : 'Cài đặt cửa hàng' }
@@ -461,10 +496,16 @@ export default function AdminPage() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id as AdminTab)}
+            onClick={() => {
+              const nextTab = t.id as AdminTab;
+              setTab(nextTab);
+              if (nextTab === 'vouchers' || nextTab === 'customers' || nextTab === 'orders') {
+                void loadAdminData();
+              }
+            }}
             className={`px-4 py-2 text-xs font-semibold border transition-colors ${
               tab === t.id
-                ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                 : 'bg-[var(--bg-card)] border-[var(--border-soft)] text-[var(--text-primary)]'
             }`}
           >
@@ -490,7 +531,7 @@ export default function AdminPage() {
               <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 {en ? 'Paid Orders' : 'Đơn đã thanh toán'}
               </div>
-              <div className="font-display text-3xl font-semibold mt-1 text-emerald-700">{paidOrders.length}</div>
+              <div className="font-display text-3xl font-semibold mt-1 text-[var(--accent-success)]">{paidOrders.length}</div>
             </div>
             <div className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)]">
               <div className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
@@ -608,6 +649,7 @@ export default function AdminPage() {
                   <option value="bracelets">{en ? 'Bracelets' : 'Vòng tay'}</option>
                   <option value="rings">{en ? 'Rings' : 'Nhẫn'}</option>
                   <option value="earrings">{en ? 'Earrings' : 'Khuyên tai'}</option>
+                  <option value="sets">{en ? 'Jewelry Sets' : 'Trang sức theo bộ'}</option>
                 </select>
               </div>
               <div>
@@ -642,12 +684,35 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">{en ? 'Image URL' : 'Đường dẫn ảnh'}</label>
-                <input
-                  value={newProd.image}
-                  onChange={(e) => setNewProd({ ...newProd, image: e.target.value })}
-                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-                />
+                <label className="block font-semibold mb-1">{en ? 'Product Image' : 'Hình ảnh sản phẩm'}</label>
+                <div className="flex items-center gap-1.5">
+                  <img
+                    src={newProd.image || '/astrix-sample-images/products/1_main.jpg'}
+                    alt=""
+                    className="w-9 h-9 object-cover border border-[var(--border-soft)] shrink-0 bg-[var(--bg-elevated)]"
+                  />
+                  <input
+                    value={newProd.image}
+                    onChange={(e) => setNewProd({ ...newProd, image: e.target.value })}
+                    className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                  />
+                  <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                    {uploadingField === 'image' ? (en ? 'Uploading...' : 'Đang tải...') : en ? 'Import' : 'Import ảnh'}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      className="sr-only"
+                      disabled={uploadingField !== null}
+                      onChange={(e) => {
+                        void handleUploadNewProdFile(e.target.files?.[0], 'image');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] mt-1">
+                  {en ? 'Formats: JPG, PNG, WEBP · Max 5MB (1:1 ratio recommended)' : 'Định dạng: JPG, PNG, WEBP · Tối đa 5MB (khuyến nghị tỷ lệ 1:1)'}
+                </p>
               </div>
               <div className="md:col-span-2">
                 <label className="block font-semibold mb-1">{en ? 'Short Description' : 'Mô tả ngắn'}</label>
@@ -673,15 +738,76 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">{en ? 'Hover Image URL' : 'Ảnh khi đeo (Hover)'}</label>
-                <input
-                  value={newProd.hoverImage}
-                  onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
-                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-                />
+                <label className="block font-semibold mb-1">{en ? 'Hover Image (On-Body)' : 'Ảnh khi đeo (Hover)'}</label>
+                <div className="flex items-center gap-1.5">
+                  <img
+                    src={newProd.hoverImage || '/astrix-sample-images/products/1_hover.jpg'}
+                    alt=""
+                    className="w-9 h-9 object-cover border border-[var(--border-soft)] shrink-0 bg-[var(--bg-elevated)]"
+                  />
+                  <input
+                    value={newProd.hoverImage}
+                    onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
+                    className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                  />
+                  <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                    {uploadingField === 'hoverImage' ? (en ? 'Uploading...' : 'Đang tải...') : en ? 'Import' : 'Import ảnh'}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      className="sr-only"
+                      disabled={uploadingField !== null}
+                      onChange={(e) => {
+                        void handleUploadNewProdFile(e.target.files?.[0], 'hoverImage');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] mt-1">
+                  {en ? 'Formats: JPG, PNG, WEBP · Max 5MB' : 'Định dạng: JPG, PNG, WEBP · Tối đa 5MB'}
+                </p>
               </div>
-              <div className="flex items-end gap-4">
-                <label className="flex items-center gap-1.5">
+              <div>
+                <label className="block font-semibold mb-1">{en ? '3D Model File (Studio 3D)' : 'File mô hình 3D (Studio 3D)'}</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    value={newProd.model3dUrl}
+                    onChange={(e) => setNewProd({ ...newProd, model3dUrl: e.target.value })}
+                    placeholder={en ? 'Upload .glb / .gltf or paste URL...' : 'Tải lên file .glb / .gltf hoặc dán URL...'}
+                    className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                  />
+                  <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                    {uploadingField === 'model3d' ? (en ? 'Uploading...' : 'Đang tải...') : en ? 'Import 3D' : 'Import 3D'}
+                    <input
+                      type="file"
+                      accept=".glb,.gltf"
+                      className="sr-only"
+                      disabled={uploadingField !== null}
+                      onChange={(e) => {
+                        void handleUploadNewProdFile(e.target.files?.[0], 'model3d');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {newProd.model3dUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setNewProd({ ...newProd, model3dUrl: '' })}
+                      className="px-2 py-2 border border-[var(--border-soft)] text-[11px] text-[var(--accent-crimson)]"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] mt-1">
+                  {en
+                    ? 'Formats: .GLB (recommended) or .GLTF · Max 15MB · Syncs directly to Studio 3D'
+                    : 'Định dạng: .GLB (khuyến nghị) hoặc .GLTF · Tối đa 15MB · Tự động cập nhật lên Studio 3D'}
+                </p>
+              </div>
+              <div className="flex flex-col justify-center gap-1">
+                <label className="flex items-center gap-1.5 font-medium">
                   <input
                     type="checkbox"
                     checked={newProd.charmSupported}
@@ -689,10 +815,15 @@ export default function AdminPage() {
                   />
                   {en ? '3D Charm Support' : 'Phối charm 3D'}
                 </label>
+                <span className="text-[10px] text-[var(--text-secondary)]">
+                  {en
+                    ? 'Enables charm customization on product page; upload a .glb/.gltf file to render a custom 3D mesh in Studio 3D.'
+                    : 'Chỉ bật nút phối charm; muốn hiển thị hình 3D riêng trên Studio 3D cần tải file .glb/.gltf ở ô bên cạnh.'}
+                </span>
               </div>
               <div className="md:col-span-3 flex justify-end">
-                <button type="submit" className="btn-solid px-6 py-2 text-xs">
-                  {en ? 'Save Product' : 'Lưu sản phẩm'}
+                <button type="submit" disabled={uploadingField !== null} className="btn-solid px-6 py-2 text-xs">
+                  {uploadingField !== null ? (en ? 'Uploading...' : 'Đang tải tệp...') : en ? 'Save Product' : 'Lưu sản phẩm'}
                 </button>
               </div>
             </form>
@@ -748,10 +879,34 @@ export default function AdminPage() {
                     <td className="p-3 flex items-center gap-3">
                       <img src={p.image} alt={p.name} className="w-11 h-11 object-cover border border-[var(--border-soft)] shrink-0" />
                       <div>
-                        <div className="font-semibold text-[var(--text-primary)]">{p.name}</div>
+                        <div className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                          <span>{p.name}</span>
+                          {p.model3dUrl && (
+                            <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase border border-[var(--accent-warm)] text-[var(--text-primary)]">
+                              3D
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[10px] text-[var(--text-secondary)]">
                           {p.sku} - {p.badge} - ★ {p.rating} ({p.reviewCount})
                         </div>
+                        <label className="inline-block mt-1 text-[10px] underline cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                          {uploadingField === `row-3d-${p.id}`
+                            ? en ? 'Uploading 3D...' : 'Đang tải 3D...'
+                            : p.model3dUrl
+                              ? en ? 'Replace 3D (.glb)' : 'Đổi file 3D (.glb)'
+                              : en ? '+ Upload 3D (.glb)' : '+ Tải file 3D (.glb)'}
+                          <input
+                            type="file"
+                            accept=".glb,.gltf"
+                            className="sr-only"
+                            disabled={uploadingField !== null}
+                            onChange={(e) => {
+                              void handleUploadExistingModel3d(p.id, e.target.files?.[0]);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
                       </div>
                     </td>
                     <td className="p-3">{p.categoryLabel}</td>
@@ -830,7 +985,7 @@ export default function AdminPage() {
                         onClick={() => handleUpdateProduct(p.id, { active: !p.active })}
                         className={`px-2.5 py-1 text-[10px] font-semibold uppercase border ${
                           p.active
-                            ? 'bg-[#edf7ed] border-[#7ab37a] text-[#1f5c1f]'
+                            ? 'bg-emerald-500/15 border-emerald-600/40 text-[var(--accent-success)]'
                             : 'bg-[var(--bg-elevated)] border-[var(--border-soft)] text-[var(--text-secondary)]'
                         }`}
                       >
@@ -844,7 +999,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteProduct(p.id, p.name)}
-                        className="text-[11px] text-[#9e3333] hover:underline"
+                        className="text-[11px] text-[var(--accent-crimson)] hover:underline"
                       >
                         {en ? 'Delete' : 'Xóa'}
                       </button>
@@ -860,28 +1015,66 @@ export default function AdminPage() {
       {/* TAB 3: ORDERS */}
       {tab === 'orders' && (
         <div className="space-y-4">
-          {orders.map((o) => (
-            <div key={o.id} className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
-                <div>
-                  <span className="font-semibold text-sm">{en ? `Order #${o.id}` : `Đơn #${o.id}`}</span>
-                  <span className="text-xs text-[var(--text-secondary)] ml-3">
-                    {new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN')} - {o.paymentMethod}
-                  </span>
+          {orders.map((o) => {
+            const isPaid = o.status !== 'cancelled' && (o.paymentStatus === 'paid' || o.status === 'delivered');
+            const isCancelled = o.status === 'cancelled';
+            return (
+              <div key={o.id} className="p-5 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-sm">{en ? `Order #${o.id}` : `Đơn #${o.id}`}</span>
+                    <span className="text-xs text-[var(--text-secondary)]">
+                      {new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN')} - {o.paymentMethod}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 text-[10px] font-semibold uppercase border ${
+                        isCancelled
+                          ? 'bg-[var(--accent-crimson-soft)] border-[var(--accent-crimson)] text-[var(--accent-crimson-dark)]'
+                          : isPaid
+                            ? 'bg-emerald-500/15 border-emerald-600/40 text-[var(--accent-success)] dark:text-emerald-300'
+                            : 'bg-amber-500/15 border-amber-600/40 text-[var(--accent-star)] dark:text-amber-300'
+                      }`}
+                    >
+                      {isCancelled
+                        ? en ? 'Cancelled' : 'Đã hủy'
+                        : isPaid
+                          ? en ? 'Paid' : 'Đã chuyển'
+                          : en ? 'Awaiting Payment' : 'Chờ thanh toán'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-xl font-semibold tabular-nums">{formatVND(o.total)}</span>
+                    {!isCancelled && !isPaid && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch(`/api/orders/${o.id}`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ paymentStatus: 'paid' })
+                          });
+                          const data = await res.json();
+                          if (data.ok) {
+                            setOrders((prev) => prev.map((ord) => (ord.id === o.id ? data.order : ord)));
+                            flashNotice(en ? `Marked order #${o.id} as paid.` : `Đã xác nhận thanh toán đơn #${o.id}.`);
+                          }
+                        }}
+                        className="px-2.5 py-1.5 text-[11px] font-semibold border border-emerald-600/40 bg-emerald-500/10 text-[var(--accent-success)] hover:bg-emerald-500/20"
+                      >
+                        {en ? 'Mark Paid' : 'Xác nhận đã chuyển'}
+                      </button>
+                    )}
+                    <select
+                      value={o.status}
+                      onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value as OrderStatus)}
+                      className="px-3 py-1.5 text-xs bg-[var(--bg-page)] border border-[var(--accent-warm)] font-semibold"
+                    >
+                      {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((st) => (
+                        <option key={st} value={st}>{statusLabel(st)}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-display text-xl font-semibold tabular-nums">{formatVND(o.total)}</span>
-                  <select
-                    value={o.status}
-                    onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value as OrderStatus)}
-                    className="px-3 py-1.5 text-xs bg-[var(--bg-page)] border border-[var(--accent-warm)] font-semibold"
-                  >
-                    {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((st) => (
-                      <option key={st} value={st}>{statusLabel(st)}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="space-y-1">
                   <div><strong>{en ? 'Customer:' : 'Khách hàng:'}</strong> {o.customerName}, {o.phone}</div>
@@ -902,7 +1095,8 @@ export default function AdminPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -921,7 +1115,7 @@ export default function AdminPage() {
                 onClick={() => setFbFilter(f.id as typeof fbFilter)}
                 className={`px-3 py-1.5 text-xs border ${
                   fbFilter === f.id
-                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                     : 'bg-[var(--bg-card)] border-[var(--border-soft)]'
                 }`}
               >
@@ -978,7 +1172,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteFeedback(fb.id)}
-                    className="px-2.5 py-1 border border-[var(--border-soft)] text-[#9e3333]"
+                    className="px-2.5 py-1 border border-[var(--border-soft)] text-[var(--accent-crimson)]"
                   >
                     {en ? 'Delete' : 'Xóa'}
                   </button>
@@ -1023,7 +1217,28 @@ export default function AdminPage() {
 
       {/* TAB CUSTOMERS & CSV EXPORT */}
       {tab === 'customers' && (() => {
-        const customerMap = new Map<string, { name: string; phone: string; email: string; address: string; orderCount: number; totalSpent: number; items: string[] }>();
+        type CustomerAccountingStatus = 'paid' | 'pending' | 'mixed' | 'cancelled';
+        const customerMap = new Map<
+          string,
+          {
+            name: string;
+            phone: string;
+            email: string;
+            address: string;
+            orderCount: number;
+            paidTotal: number;
+            pendingTotal: number;
+            cancelledTotal: number;
+            items: string[];
+          }
+        >();
+
+        const getOrderAccountingState = (o: OrderRecord): 'paid' | 'pending' | 'cancelled' => {
+          if (o.status === 'cancelled') return 'cancelled';
+          if (o.paymentStatus === 'paid' || o.status === 'delivered') return 'paid';
+          return 'pending';
+        };
+
         for (const o of orders) {
           const key = o.phone.replace(/\s+/g, '') || o.customerName;
           const prev = customerMap.get(key) || {
@@ -1032,19 +1247,59 @@ export default function AdminPage() {
             email: o.email || '',
             address: o.address,
             orderCount: 0,
-            totalSpent: 0,
+            paidTotal: 0,
+            pendingTotal: 0,
+            cancelledTotal: 0,
             items: []
           };
-          if (o.status !== 'cancelled') {
-            prev.orderCount += 1;
-            prev.totalSpent += o.total;
-            for (const it of o.items) {
-              prev.items.push(`${it.name} (x${it.qty})`);
-            }
+          const state = getOrderAccountingState(o);
+          prev.orderCount += 1;
+          if (state === 'paid') prev.paidTotal += o.total;
+          else if (state === 'pending') prev.pendingTotal += o.total;
+          else prev.cancelledTotal += o.total;
+
+          for (const it of o.items) {
+            prev.items.push(`${it.name} (x${it.qty})`);
           }
           customerMap.set(key, prev);
         }
-        const customers = Array.from(customerMap.values());
+
+        const customers = Array.from(customerMap.values()).map((c) => {
+          let accountingStatus: CustomerAccountingStatus = 'cancelled';
+          if (c.paidTotal > 0 && c.pendingTotal > 0) accountingStatus = 'mixed';
+          else if (c.paidTotal > 0) accountingStatus = 'paid';
+          else if (c.pendingTotal > 0) accountingStatus = 'pending';
+          return { ...c, accountingStatus };
+        });
+
+        const totalPaidAll = customers.reduce((s, c) => s + c.paidTotal, 0);
+        const totalPendingAll = customers.reduce((s, c) => s + c.pendingTotal, 0);
+        const totalCancelledAll = customers.reduce((s, c) => s + c.cancelledTotal, 0);
+
+        const getStatusBadge = (st: CustomerAccountingStatus) => {
+          if (st === 'paid') {
+            return {
+              label: en ? 'Paid' : 'Đã chuyển',
+              cls: 'bg-emerald-500/15 border-emerald-600/40 text-[var(--accent-success)]'
+            };
+          }
+          if (st === 'pending') {
+            return {
+              label: en ? 'Awaiting Payment' : 'Chờ thanh toán',
+              cls: 'bg-amber-500/15 border-amber-600/40 text-[var(--accent-star)]'
+            };
+          }
+          if (st === 'mixed') {
+            return {
+              label: en ? 'Paid + Awaiting' : 'Đã chuyển + Chờ TT',
+              cls: 'bg-sky-500/15 border-sky-600/40 text-sky-700 dark:text-sky-300'
+            };
+          }
+          return {
+            label: en ? 'Cancelled' : 'Đã hủy',
+            cls: 'bg-[var(--accent-crimson-soft)] border-[var(--accent-crimson)] text-[var(--accent-crimson-dark)]'
+          };
+        };
 
         const exportCsv = (filename: string, headers: string[], rows: (string | number)[][]) => {
           const escapeCell = (val: string | number) => {
@@ -1064,11 +1319,38 @@ export default function AdminPage() {
 
         return (
           <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  {en ? 'Paid (Counted as Revenue)' : 'Đã chuyển (Tính doanh thu)'}
+                </div>
+                <div className="font-display text-xl font-semibold text-[var(--accent-success)] mt-1 tabular-nums">
+                  {formatVND(totalPaidAll)}
+                </div>
+              </div>
+              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  {en ? 'Awaiting Payment (Not in Revenue)' : 'Chờ thanh toán (Chưa tính doanh thu)'}
+                </div>
+                <div className="font-display text-xl font-semibold text-[var(--accent-star)] mt-1 tabular-nums">
+                  {formatVND(totalPendingAll)}
+                </div>
+              </div>
+              <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-soft)]">
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  {en ? 'Cancelled Orders (Excluded)' : 'Đơn đã hủy (Không tính)'}
+                </div>
+                <div className="font-display text-xl font-semibold text-[var(--text-secondary)] mt-1 tabular-nums">
+                  {formatVND(totalCancelledAll)}
+                </div>
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-[var(--text-secondary)]">
                 {en
-                  ? 'Customers grouped by phone number. Export UTF-8 CSV directly for Google Sheets or Excel.'
-                  : 'Tổng hợp khách hàng theo số điện thoại. Xuất file CSV (UTF-8) để nhập thẳng vào Google Sheets hoặc Excel.'}
+                  ? 'Only "Paid" orders are counted toward realized revenue. Awaiting Payment and Cancelled orders are separated for accurate accounting.'
+                  : 'Chỉ các đơn "Đã chuyển" mới tính vào doanh thu thực tế; đơn "Chờ thanh toán" và "Đã hủy" được tách riêng để kế toán đối soát chính xác.'}
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -1077,9 +1359,42 @@ export default function AdminPage() {
                     exportCsv(
                       `astrix-${en ? 'customers' : 'khach-hang'}-${new Date().toISOString().slice(0, 10)}.csv`,
                       en
-                        ? ['Customer', 'Phone', 'Email', 'Address', 'Orders', 'Total Spent (VND)', 'Purchased Items']
-                        : ['Khách hàng', 'SĐT', 'Email', 'Địa chỉ', 'Số đơn', 'Tổng chi tiêu (VND)', 'Sản phẩm đã mua'],
-                      customers.map((c) => [c.name, c.phone, c.email, c.address, c.orderCount, c.totalSpent, c.items.join('; ')])
+                        ? [
+                            'Customer',
+                            'Phone',
+                            'Email',
+                            'Address',
+                            'Payment Status',
+                            'Orders',
+                            'Paid Revenue (VND)',
+                            'Awaiting Payment (VND)',
+                            'Cancelled (VND)',
+                            'Ordered Items'
+                          ]
+                        : [
+                            'Khách hàng',
+                            'SĐT',
+                            'Email',
+                            'Địa chỉ',
+                            'Trạng thái',
+                            'Số đơn',
+                            'Đã chuyển - Doanh thu (VND)',
+                            'Chờ thanh toán (VND)',
+                            'Đã hủy (VND)',
+                            'Sản phẩm đã đặt'
+                          ],
+                      customers.map((c) => [
+                        c.name,
+                        c.phone,
+                        c.email,
+                        c.address,
+                        getStatusBadge(c.accountingStatus).label,
+                        c.orderCount,
+                        c.paidTotal,
+                        c.pendingTotal,
+                        c.cancelledTotal,
+                        c.items.join('; ')
+                      ])
                     )
                   }
                   className="btn-solid px-4 py-2 text-xs"
@@ -1092,19 +1407,29 @@ export default function AdminPage() {
                     exportCsv(
                       `astrix-${en ? 'orders' : 'don-hang'}-${new Date().toISOString().slice(0, 10)}.csv`,
                       en
-                        ? ['Order ID', 'Date', 'Customer', 'Phone', 'Address', 'Payment', 'Total (VND)', 'Status', 'Items']
-                        : ['Mã đơn', 'Ngày đặt', 'Khách hàng', 'SĐT', 'Địa chỉ', 'Thanh toán', 'Tổng tiền (VND)', 'Trạng thái', 'Chi tiết món'],
-                      orders.map((o) => [
-                        o.id,
-                        new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN'),
-                        o.customerName,
-                        o.phone,
-                        o.address,
-                        o.paymentMethod,
-                        o.total,
-                        statusLabel(o.status),
-                        o.items.map((i) => `${i.name} x${i.qty}`).join('; ')
-                      ])
+                        ? ['Order ID', 'Date', 'Customer', 'Phone', 'Address', 'Payment Method', 'Payment Status', 'Total (VND)', 'Order Status', 'Items']
+                        : ['Mã đơn', 'Ngày đặt', 'Khách hàng', 'SĐT', 'Địa chỉ', 'Phương thức', 'Trạng thái thanh toán', 'Tổng tiền (VND)', 'Trạng thái giao hàng', 'Chi tiết món'],
+                      orders.map((o) => {
+                        const st = getOrderAccountingState(o);
+                        const payLabel =
+                          st === 'paid'
+                            ? en ? 'Paid' : 'Đã chuyển'
+                            : st === 'pending'
+                              ? en ? 'Awaiting Payment' : 'Chờ thanh toán'
+                              : en ? 'Cancelled' : 'Đã hủy';
+                        return [
+                          o.id,
+                          new Date(o.createdAt).toLocaleString(en ? 'en-US' : 'vi-VN'),
+                          o.customerName,
+                          o.phone,
+                          o.address,
+                          o.paymentMethod,
+                          payLabel,
+                          o.total,
+                          statusLabel(o.status),
+                          o.items.map((i) => `${i.name} x${i.qty}`).join('; ')
+                        ];
+                      })
                     )
                   }
                   className="btn-outline px-4 py-2 text-xs"
@@ -1120,24 +1445,45 @@ export default function AdminPage() {
                   <tr>
                     <th className="p-3">{en ? 'Customer' : 'Khách hàng'}</th>
                     <th className="p-3">{en ? 'Contact' : 'Liên hệ'}</th>
+                    <th className="p-3">{en ? 'Status' : 'Trạng thái'}</th>
                     <th className="p-3">{en ? 'Orders' : 'Số đơn'}</th>
-                    <th className="p-3">{en ? 'Total Spent' : 'Tổng chi tiêu'}</th>
-                    <th className="p-3">{en ? 'Purchased Items' : 'Sản phẩm đã mua'}</th>
+                    <th className="p-3">{en ? 'Paid (Revenue)' : 'Đã chuyển (Doanh thu)'}</th>
+                    <th className="p-3">{en ? 'Ordered Items' : 'Sản phẩm đã đặt'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-soft)]">
-                  {customers.map((c, idx) => (
-                    <tr key={`${c.phone}-${idx}`}>
-                      <td className="p-3 font-semibold">{c.name}</td>
-                      <td className="p-3 text-[var(--text-secondary)]">
-                        <div>{c.phone}</div>
-                        {c.email && <div className="text-[11px]">{c.email}</div>}
-                      </td>
-                      <td className="p-3 tabular-nums">{c.orderCount}</td>
-                      <td className="p-3 price-text">{formatVND(c.totalSpent)}</td>
-                      <td className="p-3 text-[11px] text-[var(--text-secondary)] max-w-xs truncate">{c.items.join(', ')}</td>
-                    </tr>
-                  ))}
+                  {customers.map((c, idx) => {
+                    const badge = getStatusBadge(c.accountingStatus);
+                    return (
+                      <tr key={`${c.phone}-${idx}`}>
+                        <td className="p-3 font-semibold">{c.name}</td>
+                        <td className="p-3 text-[var(--text-secondary)]">
+                          <div>{c.phone}</div>
+                          {c.email && <div className="text-[11px]">{c.email}</div>}
+                        </td>
+                        <td className="p-3 whitespace-nowrap">
+                          <span className={`inline-block px-2 py-0.5 text-[10px] font-semibold border ${badge.cls}`}>
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td className="p-3 tabular-nums">{c.orderCount}</td>
+                        <td className="p-3">
+                          <div className="price-text">{formatVND(c.paidTotal)}</div>
+                          {c.pendingTotal > 0 && (
+                            <div className="text-[10px] text-[var(--accent-star)] tabular-nums">
+                              {en ? 'Pending:' : 'Chờ TT:'} {formatVND(c.pendingTotal)}
+                            </div>
+                          )}
+                          {c.cancelledTotal > 0 && c.paidTotal === 0 && c.pendingTotal === 0 && (
+                            <div className="text-[10px] text-[var(--text-secondary)] tabular-nums">
+                              {en ? 'Cancelled:' : 'Đã hủy:'} {formatVND(c.cancelledTotal)}
+                            </div>
+                          )}
+                        </td>
+                        <td className="p-3 text-[11px] text-[var(--text-secondary)] max-w-xs truncate">{c.items.join(', ')}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1254,7 +1600,8 @@ export default function AdminPage() {
                   { id: 'necklaces', label: en ? 'Necklaces' : 'Vòng cổ' },
                   { id: 'bracelets', label: en ? 'Bracelets' : 'Vòng tay' },
                   { id: 'rings', label: en ? 'Rings' : 'Nhẫn' },
-                  { id: 'earrings', label: en ? 'Earrings' : 'Khuyên tai' }
+                  { id: 'earrings', label: en ? 'Earrings' : 'Khuyên tai' },
+                  { id: 'sets', label: en ? 'Jewelry Sets' : 'Trang sức theo bộ' }
                 ].map((cat) => (
                   <label key={cat.id} className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -1281,7 +1628,7 @@ export default function AdminPage() {
                       <label
                         key={p.id}
                         className={`px-2.5 py-1 border cursor-pointer text-[11px] ${
-                          checked ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]' : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
+                          checked ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]' : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                         }`}
                       >
                         <input
@@ -1319,8 +1666,8 @@ export default function AdminPage() {
               <tbody className="divide-y divide-[var(--border-soft)]">
                 {vouchers.map((v) => {
                   const catNames: Record<string, string> = en
-                    ? { necklaces: 'Necklaces', bracelets: 'Bracelets', rings: 'Rings', earrings: 'Earrings' }
-                    : { necklaces: 'Vòng cổ', bracelets: 'Vòng tay', rings: 'Nhẫn', earrings: 'Khuyên tai' };
+                    ? { necklaces: 'Necklaces', bracelets: 'Bracelets', rings: 'Rings', earrings: 'Earrings', sets: 'Jewelry Sets' }
+                    : { necklaces: 'Vòng cổ', bracelets: 'Vòng tay', rings: 'Nhẫn', earrings: 'Khuyên tai', sets: 'Trang sức theo bộ' };
                   const scopeLabel =
                     v.scope === 'category'
                       ? `${en ? 'Category' : 'Danh mục'}: ${catNames[v.targetCategory || ''] || v.targetCategory}`
@@ -1375,7 +1722,7 @@ export default function AdminPage() {
                               flashNotice(data.message || (en ? 'Unable to delete voucher.' : 'Không thể xóa mã.'));
                             }
                           }}
-                          className="text-red-700 underline text-[11px]"
+                          className="text-[var(--accent-crimson)] underline text-[11px]"
                         >
                           {en ? 'Delete' : 'Xóa'}
                         </button>

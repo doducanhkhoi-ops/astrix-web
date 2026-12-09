@@ -10,7 +10,7 @@ export function AstrixLogo({ variant = 'current', className = 'h-9 w-auto' }: As
     variant === 'light'
       ? 'text-[#fffdf9]'
       : variant === 'dark'
-        ? 'text-[#1f1b18]'
+        ? 'text-[var(--text-primary)]'
         : 'text-current';
 
   return (

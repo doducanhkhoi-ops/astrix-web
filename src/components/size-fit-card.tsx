@@ -31,7 +31,7 @@ export function SizeFitCard({
     const ring = calculateRingSizeMetrics(selectedSize);
     return (
       <div
-        className={`bg-[var(--bg-elevated)] border border-[#d6c8b4] rounded-[2px] ${
+        className={`bg-[var(--bg-elevated)] border border-[var(--border-soft)] rounded-[2px] ${
           compact ? 'p-3 space-y-2' : 'p-3.5 space-y-2.5'
         }`}
       >
@@ -39,7 +39,7 @@ export function SizeFitCard({
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent-warm)]">
             Thông số &amp; Gợi ý size nhẫn
           </span>
-          <span className="px-2.5 py-0.5 bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold tracking-wider uppercase">
+          <span className="px-2.5 py-0.5 bg-[var(--accent-warm)] text-[var(--on-accent)] text-[10px] font-bold tracking-wider uppercase">
             {ring.intlSize}
           </span>
         </div>
@@ -70,7 +70,7 @@ export function SizeFitCard({
 
   return (
     <div
-      className={`bg-[var(--bg-elevated)] border border-[#d6c8b4] rounded-[2px] ${
+      className={`bg-[var(--bg-elevated)] border border-[var(--border-soft)] rounded-[2px] ${
         compact ? 'p-3 space-y-2' : 'p-3.5 space-y-2.5'
       }`}
     >
@@ -78,7 +78,7 @@ export function SizeFitCard({
         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent-warm)]">
           {isBeadedStone ? `Thông số vòng đá (${BEAD_DIAMETER_MM}mm)` : 'Thông số & Đề xuất cổ tay'}
         </span>
-        <span className="px-2.5 py-0.5 bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold tracking-wider uppercase">
+        <span className="px-2.5 py-0.5 bg-[var(--accent-warm)] text-[var(--on-accent)] text-[10px] font-bold tracking-wider uppercase">
           {metrics.sizeLabel}
         </span>
       </div>

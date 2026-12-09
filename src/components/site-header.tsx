@@ -73,7 +73,7 @@ const NAV_ITEMS_EN = [
 export function SiteHeader() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { cartCount, wishlist, savedBuilds, user, openOverlay, lang, setLang } = useStore();
+  const { cartCount, wishlist, savedBuilds, user, openOverlay, lang, setLang, theme, toggleTheme } = useStore();
   const ANNOUNCEMENTS = lang === 'en' ? ANNOUNCEMENTS_EN : ANNOUNCEMENTS_VI;
   const NAV_ITEMS = lang === 'en' ? NAV_ITEMS_EN : NAV_ITEMS_VI;
 
@@ -163,7 +163,7 @@ export function SiteHeader() {
   const wishlistTotal = wishlist.length + savedBuilds.length;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#fffdf9]/95 backdrop-blur-sm border-b border-[var(--border-soft)]">
+    <header className="sticky top-0 z-40 bg-[var(--bg-card)]/95 backdrop-blur-sm border-b border-[var(--border-soft)]">
       {promoVisible && (
         <div className="relative bg-[#1f1b18] border-b border-[#38302a] px-10 py-2.5 text-center">
           <Link
@@ -243,7 +243,7 @@ export function SiteHeader() {
               <path d="M12 20.5s-7-4.5-9-8.8C1.4 8.2 3.5 4.8 7 4.8c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 5.6 3.4 4 6.9-2 4.3-9 8.8-9 8.8Z" />
             </svg>
             {mounted && wishlistTotal > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent-warm)] text-[var(--on-accent)] text-[10px] font-bold flex items-center justify-center">
                 {wishlistTotal}
               </span>
             )}
@@ -275,9 +275,36 @@ export function SiteHeader() {
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
             <span className="hidden sm:inline min-w-[54px] text-center">{lang === 'en' ? 'Cart' : 'Giỏ hàng'}</span>
-            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent-warm)] text-[#fffdf9] text-[10px] font-bold flex items-center justify-center">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent-warm)] text-[var(--on-accent)] text-[10px] font-bold flex items-center justify-center">
               {mounted ? cartCount : 0}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              mounted && theme === 'dark'
+                ? lang === 'en' ? 'Switch to light theme' : 'Chuyển sang giao diện sáng'
+                : lang === 'en' ? 'Switch to dark theme' : 'Chuyển sang giao diện tối'
+            }
+            title={
+              mounted && theme === 'dark'
+                ? lang === 'en' ? 'Light theme' : 'Giao diện sáng'
+                : lang === 'en' ? 'Dark theme' : 'Giao diện tối'
+            }
+            className="p-1.5 border border-[var(--border-soft)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-warm)] rounded-[2px] transition-colors shrink-0"
+          >
+            {mounted && theme === 'dark' ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
           </button>
 
           <div
@@ -290,7 +317,7 @@ export function SiteHeader() {
               onClick={() => setLang('vi')}
               className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
                 lang === 'vi'
-                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  ? 'bg-[var(--text-primary)] text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -301,7 +328,7 @@ export function SiteHeader() {
               onClick={() => setLang('en')}
               className={`px-1.5 py-0.5 rounded-[1px] transition-colors ${
                 lang === 'en'
-                  ? 'bg-[var(--text-primary)] text-[#fffdf9]'
+                  ? 'bg-[var(--text-primary)] text-[var(--on-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -341,7 +368,7 @@ export function SiteHeader() {
 
       {/* Mobile Drawer Nav */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[var(--border-soft)] bg-[#fffdf9] px-5 py-4 space-y-2.5">
+        <div className="lg:hidden border-t border-[var(--border-soft)] bg-[var(--bg-card)] px-5 py-4 space-y-2.5">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.key}

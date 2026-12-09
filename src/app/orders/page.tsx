@@ -271,7 +271,7 @@ function OrdersContent() {
                     <span
                       className={`px-3 py-1 border text-xs font-semibold ${
                         isCancelled
-                          ? 'bg-[#f6e7e6] border-[#ddb9b7] text-[#7d1f20]'
+                          ? 'bg-[var(--accent-crimson-soft)] border-[var(--accent-crimson)] text-[var(--accent-crimson-dark)]'
                           : 'bg-[var(--bg-elevated)] border-[var(--border-soft)] text-[var(--text-primary)]'
                       }`}
                     >
@@ -332,7 +332,7 @@ function OrdersContent() {
                         : en ? 'Cash on Delivery (COD)' : 'Thanh toán COD'}
                     </div>
                     {order.discount && order.discount > 0 ? (
-                      <div className="text-[11px] text-[#2c5e3b]">
+                      <div className="text-[11px] text-[var(--accent-success)]">
                         {en ? 'Discount' : 'Đã giảm'} ({order.voucherCode}): -{formatVND(order.discount)}
                       </div>
                     ) : null}
@@ -435,7 +435,7 @@ function OrdersContent() {
                   <span>{formatVND(selectedOrder.subtotal)}</span>
                 </div>
                 {selectedOrder.discount && selectedOrder.discount > 0 ? (
-                  <div className="flex justify-between text-[#2c5e3b] font-semibold">
+                  <div className="flex justify-between text-[var(--accent-success)] font-semibold">
                     <span>Giảm giá ({selectedOrder.voucherCode})</span>
                     <span>-{formatVND(selectedOrder.discount)}</span>
                   </div>

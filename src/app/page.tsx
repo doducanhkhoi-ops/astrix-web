@@ -91,7 +91,7 @@ function getBadgeStyle(badge: string) {
   const lower = badge.toLowerCase();
   if (lower.includes('hot')) return 'badge-hot';
   if (lower.includes('sale') || lower.includes('%')) return 'badge-sale';
-  return 'bg-[#fffdf9]/95 border border-[var(--border-soft)] text-[var(--text-primary)]';
+  return 'bg-[var(--bg-card)]/95 border border-[var(--border-soft)] text-[var(--text-primary)]';
 }
 
 function getStudioSpanClass(productCount: number) {
@@ -338,9 +338,9 @@ export default function HomePage() {
                       type="button"
                       onClick={() => toggleWishlist(product.id)}
                       aria-label={en ? 'Save to wishlist' : 'Lưu yêu thích'}
-                      className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[#fffdf9]/95 border border-[var(--border-soft)]"
+                      className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[var(--bg-card)]/95 border border-[var(--border-soft)]"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? '#2c2520' : 'none'} stroke="#1f1b18" strokeWidth="1.7">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? 'var(--accent-warm)' : 'none'} stroke="var(--text-primary)" strokeWidth="1.7">
                         <path d="M12 20.5s-7-4.5-9-8.8C1.4 8.2 3.5 4.8 7 4.8c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 5.6 3.4 4 6.9-2 4.3-9 8.8-9 8.8Z" />
                       </svg>
                     </button>
@@ -351,7 +351,7 @@ export default function HomePage() {
                       <span className="font-bold uppercase tracking-wider text-[var(--accent-muted)] truncate">
                         {localizeCategory(lang, product.category, product.categoryLabel)}
                       </span>
-                      <span className="shrink-0 font-semibold text-[#8c6239] tabular-nums">
+                      <span className="shrink-0 font-semibold text-[var(--accent-star)] tabular-nums">
                         ★ {(product.rating ?? 4.9).toFixed(1)} ({product.reviewCount ?? 12})
                       </span>
                     </div>
@@ -456,7 +456,7 @@ export default function HomePage() {
             <div>
               <div className="flex items-center gap-2.5">
                 <p className="eyebrow">{en ? 'Curated Sets - 650,000đ - 1,500,000đ' : 'Danh mục mới - 650.000đ - 1.500.000đ'}</p>
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-[var(--accent-warm)] text-[#fffdf9]">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] bg-[var(--accent-warm)] text-[var(--on-accent)]">
                   {en ? 'Gift Sets' : 'Quà tặng đồng bộ'}
                 </span>
               </div>
@@ -609,7 +609,7 @@ export default function HomePage() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-bold tracking-wider text-[#8c6239]">
+                      <span className="font-bold tracking-wider text-[var(--accent-star)]">
                         {'★'.repeat(ratingVal)}{'☆'.repeat(5 - ratingVal)}
                       </span>
                       <span className="text-[11px] text-[var(--text-secondary)]">{en ? 'Verified buyer' : 'Đã mua hàng'}</span>

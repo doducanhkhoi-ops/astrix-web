@@ -82,7 +82,7 @@ export default function CharmsPage() {
               onClick={() => setTypeFilter(tab.key as 'all' | AstrixCharm['stoneType'])}
               className={`px-3.5 py-1.5 border text-xs font-semibold transition-colors ${
                 typeFilter === tab.key
-                  ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                  ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                   : 'bg-[var(--bg-page)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
               }`}
             >
@@ -175,7 +175,7 @@ export default function CharmsPage() {
 
       {/* Sticky Bottom Selection Bar */}
       {selectedIds.length > 0 && (
-        <div className="sticky bottom-20 sm:bottom-4 z-30 bg-[var(--accent-warm)] text-[#fffdf9] px-5 py-3.5 sm:mr-20 flex flex-wrap items-center justify-between gap-3 shadow-lg morph-enter">
+        <div className="sticky bottom-20 sm:bottom-4 z-30 bg-[var(--accent-warm)] text-[var(--on-accent)] px-5 py-3.5 sm:mr-20 flex flex-wrap items-center justify-between gap-3 shadow-lg morph-enter">
           <div className="text-xs">
             <strong>{en ? `Selected ${selectedIds.length}/${MAX_CHARMS_LIMIT} charms:` : `Đã chọn ${selectedIds.length}/${MAX_CHARMS_LIMIT} charm:`}</strong>{' '}
             {selectedIds
@@ -190,13 +190,13 @@ export default function CharmsPage() {
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="px-3 py-1.5 text-xs border border-[#fffdf9]/35 hover:bg-[#fffdf9]/10"
+              className="px-3 py-1.5 text-xs border border-[var(--on-accent)]/35 hover:bg-[var(--on-accent)]/10"
             >
               {en ? 'Clear' : 'Bỏ chọn'}
             </button>
             <Link
               href={`/studio?charms=${selectedIds.join(',')}`}
-              className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-[#fffdf9] text-[var(--accent-warm)]"
+              className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-[var(--on-accent)] text-[var(--accent-warm)]"
             >
               Phối trong Studio 3D →
             </Link>

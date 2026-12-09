@@ -446,7 +446,7 @@ export function SiteOverlays() {
                       type="button"
                       onClick={() => setAuthMode('login')}
                       className={`py-2 text-[11px] font-semibold uppercase ${
-                        authMode === 'login' ? 'bg-[var(--accent-warm)] text-[#fffdf9]' : 'text-[var(--text-secondary)]'
+                        authMode === 'login' ? 'bg-[var(--accent-warm)] text-[var(--on-accent)]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       Đăng nhập
@@ -455,7 +455,7 @@ export function SiteOverlays() {
                       type="button"
                       onClick={() => setAuthMode('signup')}
                       className={`py-2 text-[11px] font-semibold uppercase ${
-                        authMode === 'signup' ? 'bg-[var(--accent-warm)] text-[#fffdf9]' : 'text-[var(--text-secondary)]'
+                        authMode === 'signup' ? 'bg-[var(--accent-warm)] text-[var(--on-accent)]' : 'text-[var(--text-secondary)]'
                       }`}
                     >
                       Đăng ký mới

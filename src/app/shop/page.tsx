@@ -85,7 +85,7 @@ function getBadgeStyle(badge: string) {
   const lower = badge.toLowerCase();
   if (lower.includes('hot')) return 'badge-hot';
   if (lower.includes('sale') || lower.includes('%')) return 'badge-sale';
-  return 'bg-[#fffdf9]/95 border border-[var(--border-soft)] text-[var(--text-primary)]';
+  return 'bg-[var(--bg-card)]/95 border border-[var(--border-soft)] text-[var(--text-primary)]';
 }
 
 function getShopFillerSpan(count: number) {
@@ -242,7 +242,7 @@ function ShopContent() {
               }}
               className={`px-3.5 py-2 text-xs font-semibold border transition-colors ${
                 active
-                  ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                  ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                   : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
               }`}
             >
@@ -324,9 +324,9 @@ function ShopContent() {
                       type="button"
                       onClick={() => toggleWishlist(product.id)}
                       aria-label={en ? 'Save to wishlist' : 'Lưu yêu thích'}
-                      className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[#fffdf9]/95 border border-[var(--border-soft)]"
+                      className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 flex items-center justify-center bg-[var(--bg-card)]/95 border border-[var(--border-soft)]"
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? '#2c2520' : 'none'} stroke="#1f1b18" strokeWidth="1.7">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill={isWished ? 'var(--accent-warm)' : 'none'} stroke="var(--text-primary)" strokeWidth="1.7">
                         <path d="M12 20.5s-7-4.5-9-8.8C1.4 8.2 3.5 4.8 7 4.8c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 5.6 3.4 4 6.9-2 4.3-9 8.8-9 8.8Z" />
                       </svg>
                     </button>
@@ -337,7 +337,7 @@ function ShopContent() {
                       <span className="font-bold uppercase tracking-wider text-[var(--accent-muted)] truncate">
                         {localizeCategory(lang, product.category, product.categoryLabel)}
                       </span>
-                      <span className="text-[#8c6239] font-semibold shrink-0 tabular-nums">
+                      <span className="text-[var(--accent-star)] font-semibold shrink-0 tabular-nums">
                         ★ {(product.rating ?? 4.9).toFixed(1)} ({product.reviewCount ?? 12})
                       </span>
                     </div>

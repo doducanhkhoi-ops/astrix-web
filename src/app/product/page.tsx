@@ -273,7 +273,7 @@ function ProductContent() {
               className="w-full h-full object-cover transition-opacity duration-300"
             />
             {selectedVariant && (
-              <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 px-3 py-1 bg-[#fffdf9]/95 border border-[var(--border-soft)] text-[11px] font-semibold text-[var(--text-primary)]">
+              <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 px-3 py-1 bg-[var(--bg-card)]/95 border border-[var(--border-soft)] text-[11px] font-semibold text-[var(--text-primary)]">
                 <span
                   className="w-3 h-3 rounded-full border border-black/20"
                   style={{ backgroundColor: selectedVariant.colorHex }}
@@ -282,7 +282,7 @@ function ProductContent() {
               </div>
             )}
             {!isEarring && engraving.trim() && (
-              <div className="absolute top-3 left-3 z-10 w-fit max-w-[calc(100%-24px)] px-3 py-1 bg-[#fffdf9]/95 border border-[var(--border-soft)] text-[11px] font-semibold">
+              <div className="absolute top-3 left-3 z-10 w-fit max-w-[calc(100%-24px)] px-3 py-1 bg-[var(--bg-card)]/95 border border-[var(--border-soft)] text-[11px] font-semibold">
                 {`Khắc: "${engraving.trim()}"`}
               </div>
             )}
@@ -300,7 +300,7 @@ function ProductContent() {
                   <button
                     type="button"
                     onClick={() => setAdminEditOpen(true)}
-                    className="px-2.5 py-0.5 bg-[#1f1b18] text-[#f7f3eb] text-[10px] font-bold uppercase"
+                    className="px-2.5 py-0.5 bg-[#1f1b18] text-[#f7f3eb] border border-[var(--border-soft)] text-[10px] font-bold uppercase"
                   >
                     {en ? 'Edit this product' : 'Sửa sản phẩm này'}
                   </button>
@@ -324,7 +324,7 @@ function ProductContent() {
                   </s>
                 )}
               </div>
-              <a href="#reviews" className="text-xs font-semibold text-[#8c6239] hover:underline tabular-nums">
+              <a href="#reviews" className="text-xs font-semibold text-[var(--accent-star)] hover:underline tabular-nums">
                 ★ {reviewAvg.toFixed(1)} ({displayReviewCount} {en ? 'reviews' : 'đánh giá'}) ↓
               </a>
             </div>
@@ -352,7 +352,7 @@ function ProductContent() {
                       onClick={() => handleSelectVariant(v, idx)}
                       className={`flex items-center gap-2.5 px-3 py-2 text-xs border text-left transition-colors ${
                         active
-                          ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)] font-semibold'
+                          ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)] font-semibold'
                           : 'bg-[var(--bg-page)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
                       }`}
                     >
@@ -420,7 +420,7 @@ function ProductContent() {
                     onClick={() => setSize(s)}
                     className={`px-3.5 py-2 text-xs border transition-colors ${
                       size === s
-                        ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)] font-semibold'
+                        ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)] font-semibold'
                         : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                     }`}
                   >
@@ -451,7 +451,7 @@ function ProductContent() {
                       <div className="text-[11px] text-[var(--text-secondary)]">{item.role}</div>
                     </div>
                     {item.exclusive && (
-                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[var(--accent-warm)] text-[#fffdf9]">
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[var(--accent-warm)] text-[var(--on-accent)]">
                         Độc quyền theo bộ
                       </span>
                     )}
@@ -509,8 +509,8 @@ function ProductContent() {
               </button>
             </div>
 
-            <div className={`grid gap-2.5 ${product.charmSupported ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {product.charmSupported && (
+            <div className={`grid gap-2.5 ${product.charmSupported || product.model3dUrl ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {(product.charmSupported || product.model3dUrl) && (
                 <Link href={studioHref} className="btn-outline w-full px-3">
                   {en ? 'Customize in 3D Studio' : 'Phối trên Studio 3D'}
                 </Link>
@@ -620,7 +620,7 @@ function ProductContent() {
               <div className="p-3 sm:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[10px]">
                   <span className="uppercase tracking-wider text-[var(--text-secondary)] truncate">{localizeCategory(lang, rel.category, rel.categoryLabel)}</span>
-                  <span className="font-semibold text-[#8c6239] shrink-0 tabular-nums">
+                  <span className="font-semibold text-[var(--accent-star)] shrink-0 tabular-nums">
                     ★ {(rel.rating ?? 4.9).toFixed(1)} ({rel.reviewCount ?? 12})
                   </span>
                 </div>

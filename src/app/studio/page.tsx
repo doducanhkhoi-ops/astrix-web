@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ASTRIX_CHARMS,
+  AstrixProduct,
   BEAD_DIAMETER_MM,
   MAX_CHARMS_LIMIT,
   MAX_ENGRAVE_CHARS,
@@ -48,9 +49,9 @@ function createCharmUid(): string {
   return `ch-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-function mapProductToStudioBaseId(rawId: string | null): string | null {
+function mapProductToStudioBaseId(rawId: string | null, bases: AstrixProduct[]): string | null {
   if (!rawId) return null;
-  if (STUDIO_BASE_OPTIONS.some((b) => b.id === rawId)) return rawId;
+  if (bases.some((b) => b.id === rawId)) return rawId;
   if (rawId.startsWith('day-chuyen-') || rawId.startsWith('vong-co-')) return 'vong-co-base';
   if (rawId === 'vong-da-pastel' || rawId.includes('da')) return 'vong-tay-da-base';
   if (rawId.startsWith('lac-') || rawId.startsWith('vong-')) return 'vong-tay-bac-base';
@@ -189,6 +190,7 @@ function StudioContent() {
   const en = lang === 'en';
 
   const defaultBase = STUDIO_BASE_OPTIONS[0];
+  const [studioBases, setStudioBases] = useState<AstrixProduct[]>(STUDIO_BASE_OPTIONS);
   const [baseId, setBaseId] = useState(defaultBase.id);
   const [size, setSize] = useState(defaultBase.defaultSize);
   const [placedCharms, setPlacedCharms] = useState<PlacedCharm[]>([]);
@@ -204,13 +206,26 @@ function StudioContent() {
   const [resetSignal, setResetSignal] = useState(0);
 
   useEffect(() => {
+    fetch('/api/products', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.ok || !Array.isArray(d.products)) return;
+        const custom3dProducts = (d.products as AstrixProduct[]).filter(
+          (p) => Boolean(p.model3dUrl) && !STUDIO_BASE_OPTIONS.some((b) => b.id === p.id)
+        );
+        setStudioBases([...STUDIO_BASE_OPTIONS, ...custom3dProducts]);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const qBase = searchParams.get('base') || searchParams.get('id');
     const qSize = searchParams.get('size');
     const qCharms = searchParams.get('charms');
     const qEngrave = searchParams.get('engraving');
 
-    const mappedId = mapProductToStudioBaseId(qBase);
-    const matchedBase = STUDIO_BASE_OPTIONS.find((b) => b.id === mappedId);
+    const mappedId = mapProductToStudioBaseId(qBase, studioBases);
+    const matchedBase = studioBases.find((b) => b.id === mappedId);
     if (matchedBase) {
       setBaseId(matchedBase.id);
       const normalizedQSize = qSize?.match(/^\d+(?:\.\d+)?cm/)?.[0] || qSize;
@@ -241,9 +256,9 @@ function StudioContent() {
     if (qEngrave) {
       setEngraving(qEngrave.slice(0, MAX_ENGRAVE_CHARS));
     }
-  }, [searchParams]);
+  }, [searchParams, studioBases]);
 
-  const currentBase = STUDIO_BASE_OPTIONS.find((b) => b.id === baseId) || defaultBase;
+  const currentBase = studioBases.find((b) => b.id === baseId) || defaultBase;
   const isBeadedStoneBracelet = currentBase.id === 'vong-tay-da-base';
 
   const charmIds = useMemo(() => placedCharms.map((c) => c.charmId), [placedCharms]);
@@ -285,7 +300,7 @@ function StudioContent() {
   );
 
   const selectBase = (newId: string) => {
-    const next = STUDIO_BASE_OPTIONS.find((b) => b.id === newId);
+    const next = studioBases.find((b) => b.id === newId);
     if (!next) return;
     setBaseId(next.id);
     setSize(next.defaultSize);
@@ -496,7 +511,7 @@ function StudioContent() {
                 title="Nền sáng"
                 className={`p-1.5 border transition-colors ${
                   stageBgTone === 'light'
-                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                     : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
                 }`}
               >
@@ -512,7 +527,7 @@ function StudioContent() {
                 title="Nền tối"
                 className={`p-1.5 border transition-colors ${
                   stageBgTone === 'dark'
-                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                     : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-warm)]'
                 }`}
               >
@@ -540,6 +555,7 @@ function StudioContent() {
             <div className="relative z-10 w-full h-full">
               <StudioThreeCanvas
                 baseId={currentBase.id}
+                model3dUrl={currentBase.model3dUrl}
                 size={size}
                 material={MATERIAL_SILVER}
                 charmIds={charmIds}
@@ -572,7 +588,7 @@ function StudioContent() {
                   onClick={() => setCamPreset(preset.key as 'front' | 'angle45' | 'closeup')}
                   className={`whitespace-nowrap px-2.5 py-1 border text-[11px] font-semibold ${
                     camPreset === preset.key
-                      ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                      ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                       : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                   }`}
                 >
@@ -604,7 +620,7 @@ function StudioContent() {
                 onClick={() => setInteractionMode((m) => (m === 'rotate' ? 'pan' : 'rotate'))}
                 className={`whitespace-nowrap px-2.5 py-1 border text-[11px] font-semibold ${
                   interactionMode === 'pan'
-                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
@@ -615,7 +631,7 @@ function StudioContent() {
                 onClick={() => setAutoRotate((v) => !v)}
                 className={`whitespace-nowrap px-2.5 py-1 border text-[11px] font-semibold ${
                   autoRotate
-                    ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                    ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                     : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                 }`}
               >
@@ -649,19 +665,26 @@ function StudioContent() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {STUDIO_BASE_OPTIONS.map((b) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {studioBases.map((b) => (
                   <button
                     key={b.id}
                     type="button"
                     onClick={() => selectBase(b.id)}
                     className={`px-2.5 py-2 border text-left transition-colors ${
                       baseId === b.id
-                        ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                        ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                         : 'bg-[var(--bg-page)] border-[var(--border-soft)] hover:bg-[var(--bg-elevated)]'
                     }`}
                   >
-                    <div className="text-xs font-bold truncate">{getProductName(b, lang)}</div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-bold truncate">{getProductName(b, lang)}</span>
+                      {b.model3dUrl && (
+                        <span className="shrink-0 px-1 py-0.5 text-[9px] font-bold uppercase border border-current/30">
+                          3D
+                        </span>
+                      )}
+                    </div>
                     <div className="price-text text-[11px] opacity-90">{formatVND(b.price)}</div>
                   </button>
                 ))}
@@ -679,7 +702,7 @@ function StudioContent() {
                       onClick={() => setSize(s)}
                       className={`px-2.5 py-1 text-[11px] border ${
                         size === s
-                          ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)] font-semibold'
+                          ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)] font-semibold'
                           : 'bg-[var(--bg-page)] border-[var(--border-soft)]'
                       }`}
                     >
@@ -723,7 +746,7 @@ function StudioContent() {
                         onClick={() => setColorFilter(f.key)}
                         className={`inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-semibold border transition-colors ${
                           active
-                            ? 'bg-[var(--accent-warm)] text-[#fffdf9] border-[var(--accent-warm)]'
+                            ? 'bg-[var(--accent-warm)] text-[var(--on-accent)] border-[var(--accent-warm)]'
                             : 'bg-[var(--bg-page)] text-[var(--text-primary)] border-[var(--border-soft)] hover:border-[var(--accent-muted)]'
                         }`}
                       >
@@ -785,7 +808,7 @@ function StudioContent() {
                             >
                               −
                             </button>
-                            <span className="px-1 py-0.5 text-[11px] font-bold bg-[var(--accent-warm)] text-[#fffdf9] rounded-[2px]">
+                            <span className="px-1 py-0.5 text-[11px] font-bold bg-[var(--accent-warm)] text-[var(--on-accent)] rounded-[2px]">
                               ×{count}
                             </span>
                           </>

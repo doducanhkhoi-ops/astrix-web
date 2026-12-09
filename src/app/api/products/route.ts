@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
       badge: body.badge?.trim() || 'Mới',
       dualMaterial: false,
       charmSupported: body.charmSupported ?? (category === 'necklaces' || category === 'bracelets'),
+      model3dUrl: body.model3dUrl?.trim() || undefined,
       sizes: Array.isArray(body.sizes) && body.sizes.length > 0 ? body.sizes : defaultSizes,
       defaultSize: body.defaultSize || defaultSizes[1] || defaultSizes[0],
       image: body.image?.trim() || '/astrix-sample-images/products/1_main.jpg',
