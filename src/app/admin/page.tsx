@@ -730,20 +730,6 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">
-                  {en ? 'Original Price (VND, optional)' : 'Giá gốc trước giảm (VNĐ, nếu có)'}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={newProd.originalPrice}
-                  onChange={(e) => setNewProd({ ...newProd, originalPrice: Number(e.target.value) })}
-                  placeholder={en ? '0 if not on sale' : '0 nếu không giảm'}
-                  className="w-full px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-                />
-              </div>
-              <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <label className="font-semibold">{en ? 'Hover Image (On-Body)' : 'Ảnh khi đeo (Hover)'}</label>
                   <label className="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none">
@@ -756,7 +742,7 @@ export default function AdminPage() {
                     <span>{en ? 'Use hover image' : 'Có ảnh hover'}</span>
                   </label>
                 </div>
-                {newProd.hasHoverImage ? (
+                {newProd.hasHoverImage && (
                   <>
                     <div className="flex items-center gap-1.5">
                       <img
@@ -788,12 +774,6 @@ export default function AdminPage() {
                       {en ? 'Formats: JPG, PNG, WEBP · Max 5MB' : 'Định dạng: JPG, PNG, WEBP · Tối đa 5MB'}
                     </p>
                   </>
-                ) : (
-                  <p className="text-[11px] text-[var(--text-secondary)] px-3 py-2 bg-[var(--bg-page)] border border-dashed border-[var(--border-soft)]">
-                    {en
-                      ? 'No hover image: hovering the product card will subtly flash the main image.'
-                      : 'Không dùng ảnh hover: khi di chuột vào sản phẩm, ảnh chính sẽ chỉ nháy sáng nhẹ.'}
-                  </p>
                 )}
               </div>
               <div>

@@ -354,7 +354,7 @@ export function AdminProductEditorModal({
                 <span>Có ảnh hover</span>
               </label>
             </div>
-            {hasHoverImage ? (
+            {hasHoverImage && (
               <>
                 <div className="flex gap-1.5">
                   <input
@@ -379,10 +379,6 @@ export function AdminProductEditorModal({
                 </div>
                 <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
               </>
-            ) : (
-              <p className="text-[11px] text-[var(--text-secondary)] px-3 py-2 bg-[var(--bg-page)] border border-dashed border-[var(--border-soft)]">
-                Không dùng ảnh hover: di chuột vào sản phẩm sẽ chỉ nháy sáng nhẹ.
-              </p>
             )}
           </div>
         </div>
