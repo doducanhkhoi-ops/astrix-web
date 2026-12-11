@@ -19,12 +19,18 @@ const ORDER_STATUS_LABELS: Record<OrderStatus, { vi: string; en: string }> = {
 };
 
 export default function AdminPage() {
-  const { refreshAdminAuth, signOut, lang } = useStore();
+  const { refreshAdminAuth, signOut, isAdmin, lang } = useStore();
   const en = lang === 'en';
   const statusLabel = (st: OrderStatus) => (en ? ORDER_STATUS_LABELS[st].en : ORDER_STATUS_LABELS[st].vi);
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
+
+  useEffect(() => {
+    if (authChecked && !isAdmin && authenticated) {
+      setAuthenticated(false);
+    }
+  }, [authChecked, isAdmin, authenticated]);
 
   const [emailInput, setEmailInput] = useState('admin@astrix.vn');
   const [passwordInput, setPasswordInput] = useState('');
