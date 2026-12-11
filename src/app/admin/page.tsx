@@ -26,12 +26,6 @@ export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [adminEmail, setAdminEmail] = useState('');
 
-  useEffect(() => {
-    if (authChecked && !isAdmin && authenticated) {
-      setAuthenticated(false);
-    }
-  }, [authChecked, isAdmin, authenticated]);
-
   const [emailInput, setEmailInput] = useState('admin@astrix.vn');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -110,6 +104,16 @@ export default function AdminPage() {
     if (fJson.ok) setFeedbacks(fJson.feedbacks);
     if (sJson.ok) setSettings(sJson.settings);
   }, []);
+
+  useEffect(() => {
+    if (!authChecked) return;
+    if (!isAdmin && authenticated) {
+      setAuthenticated(false);
+    } else if (isAdmin && !authenticated) {
+      setAuthenticated(true);
+      void loadAdminData();
+    }
+  }, [authChecked, isAdmin, authenticated, loadAdminData]);
 
   useEffect(() => {
     fetch('/api/admin/auth')
