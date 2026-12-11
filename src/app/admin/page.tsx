@@ -554,12 +554,6 @@ export default function AdminPage() {
                 </button>
               </div>
 
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                {en
-                  ? `Enter the 6-digit code shown in Google Authenticator for ${emailInput}.`
-                  : `Nhập mã 6 chữ số đang hiển thị trên ứng dụng Google Authenticator cho tài khoản ${emailInput}.`}
-              </p>
-
               {twoFaError && (
                 <div className="p-3 bg-[var(--accent-crimson-soft)] border border-[var(--accent-crimson)] text-xs text-[var(--accent-crimson-dark)]">
                   {twoFaError}
@@ -568,7 +562,7 @@ export default function AdminPage() {
 
               <div className="space-y-1.5">
                 <label htmlFor="admin-totp-input" className="text-xs font-semibold uppercase tracking-wider block">
-                  {en ? '6-Digit Code' : 'Mã xác thực 6 số'}
+                  {en ? 'Enter 6-digit verification code' : 'Nhập mã xác thực 6 số'}
                 </label>
                 <input
                   id="admin-totp-input"
@@ -605,12 +599,6 @@ export default function AdminPage() {
                   {loggingIn ? (en ? 'Verifying...' : 'Đang kiểm tra...') : en ? 'Verify' : 'Xác nhận'}
                 </button>
               </div>
-
-              <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-soft)] pt-3">
-                {en
-                  ? 'Codes refresh every 30 seconds. Make sure your phone clock is set to automatic time.'
-                  : 'Mã tự đổi mỗi 30 giây. Nếu nhập đúng mà vẫn báo lỗi, hãy kiểm tra đồng hồ điện thoại đã bật đặt giờ tự động và Vercel đã Redeploy sau khi lưu ADMIN_TOTP_SECRET.'}
-              </p>
             </form>
           </div>
         )}
