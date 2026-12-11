@@ -31,8 +31,10 @@ export default function AdminPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [requires2fa, setRequires2fa] = useState(false);
   const [totpCode, setTotpCode] = useState('');
+  const [twoFaError, setTwoFaError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+  const totpInputRef = useRef<HTMLInputElement>(null);
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -128,10 +130,29 @@ export default function AdminPage() {
       .finally(() => setAuthChecked(true));
   }, [loadAdminData]);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (!requires2fa) return;
+    const timer = window.setTimeout(() => totpInputRef.current?.focus(), 40);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loggingIn) {
+        setRequires2fa(false);
+        setTotpCode('');
+        setTwoFaError(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [requires2fa, loggingIn]);
+
+  const submitAdminAuth = async (submittedCode?: string) => {
     setLoggingIn(true);
     setAuthError(null);
+    if (submittedCode !== undefined) {
+      setTwoFaError(null);
+    }
     try {
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
@@ -139,34 +160,74 @@ export default function AdminPage() {
         body: JSON.stringify({
           email: emailInput,
           password: passwordInput,
-          totpCode: requires2fa ? totpCode.trim() : undefined
+          totpCode: submittedCode
         })
       });
       const data = await res.json();
       if (!data.ok) {
         if (data.requires2fa) {
           setRequires2fa(true);
+          if (submittedCode !== undefined) {
+            setTwoFaError(
+              en
+                ? 'Invalid or expired 2FA code. Please enter the latest 6-digit code.'
+                : data.message || 'Mã xác thực 2 bước không đúng hoặc đã hết hạn.'
+            );
+            totpInputRef.current?.focus();
+            totpInputRef.current?.select();
+          } else {
+            setTwoFaError(null);
+          }
+          return;
         }
-        setAuthError(
-          en
-            ? data.requires2fa
-              ? 'Please enter the 6-digit Google Authenticator code.'
-              : 'Invalid admin email or password.'
-            : data.message || 'Đăng nhập thất bại.'
-        );
+        const msg = en ? data.message || 'Invalid admin email or password.' : data.message || 'Đăng nhập thất bại.';
+        if (requires2fa) {
+          setTwoFaError(msg);
+        } else {
+          setAuthError(msg);
+        }
       } else {
         setAuthenticated(true);
         setAdminEmail(data.email);
         setPasswordInput('');
         setRequires2fa(false);
         setTotpCode('');
+        setTwoFaError(null);
         await Promise.all([loadAdminData(), refreshAdminAuth()]);
       }
     } catch {
-      setAuthError(en ? 'Unable to connect to server.' : 'Không thể kết nối máy chủ.');
+      const msg = en ? 'Unable to connect to server.' : 'Không thể kết nối máy chủ.';
+      if (requires2fa) {
+        setTwoFaError(msg);
+      } else {
+        setAuthError(msg);
+      }
     } finally {
       setLoggingIn(false);
     }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitAdminAuth(undefined);
+  };
+
+  const handleVerify2fa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = totpCode.replace(/\D/g, '');
+    if (cleaned.length !== 6) {
+      setTwoFaError(en ? 'Please enter all 6 digits from Google Authenticator.' : 'Vui lòng nhập đủ 6 chữ số từ Google Authenticator.');
+      totpInputRef.current?.focus();
+      return;
+    }
+    await submitAdminAuth(cleaned);
+  };
+
+  const closeTwoFaModal = () => {
+    if (loggingIn) return;
+    setRequires2fa(false);
+    setTotpCode('');
+    setTwoFaError(null);
   };
 
   const handleLogout = async () => {
@@ -453,29 +514,106 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {requires2fa && (
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider">
-                {en ? 'Google Authenticator Code' : 'Mã Google Authenticator (6 số)'}
-              </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                required
-                value={totpCode}
-                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                className="w-full px-3 py-2 text-xs tracking-[0.3em] font-mono bg-[var(--bg-page)] border border-[var(--border-soft)]"
-              />
-            </div>
-          )}
-
           <button type="submit" disabled={loggingIn} className="btn-solid w-full">
             {loggingIn ? (en ? 'Verifying...' : 'Đang xác thực...') : en ? 'Sign In' : 'Đăng nhập Admin'}
           </button>
         </form>
+
+        {requires2fa && (
+          <div
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-2fa-title"
+          >
+            <form
+              onSubmit={handleVerify2fa}
+              className="w-full max-w-sm bg-[var(--bg-page)] border border-[var(--border-soft)] p-6 space-y-4 shadow-2xl morph-enter"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--border-soft)] pb-3">
+                <div className="space-y-1">
+                  <p className="eyebrow flex items-center gap-1.5">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span>{en ? 'Two-Factor Auth' : 'Bảo mật 2 lớp (2FA)'}</span>
+                  </p>
+                  <h2 id="admin-2fa-title" className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+                    {en ? 'Enter Verification Code' : 'Xác thực Google Authenticator'}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeTwoFaModal}
+                  disabled={loggingIn}
+                  aria-label={en ? 'Close' : 'Đóng'}
+                  className="text-lg leading-none px-2 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  ×
+                </button>
+              </div>
+
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                {en
+                  ? `Enter the 6-digit code shown in Google Authenticator for ${emailInput}.`
+                  : `Nhập mã 6 chữ số đang hiển thị trên ứng dụng Google Authenticator cho tài khoản ${emailInput}.`}
+              </p>
+
+              {twoFaError && (
+                <div className="p-3 bg-[var(--accent-crimson-soft)] border border-[var(--accent-crimson)] text-xs text-[var(--accent-crimson-dark)]">
+                  {twoFaError}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <label htmlFor="admin-totp-input" className="text-xs font-semibold uppercase tracking-wider block">
+                  {en ? '6-Digit Code' : 'Mã xác thực 6 số'}
+                </label>
+                <input
+                  id="admin-totp-input"
+                  ref={totpInputRef}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  value={totpCode}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    setTotpCode(digits);
+                    if (twoFaError) setTwoFaError(null);
+                  }}
+                  placeholder="••••••"
+                  className="w-full px-3 py-3 text-center text-lg tracking-[0.45em] font-mono bg-[var(--bg-card)] border border-[var(--border-soft)] focus:outline-none focus:border-[var(--text-primary)]"
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={closeTwoFaModal}
+                  disabled={loggingIn}
+                  className="btn-outline flex-1"
+                >
+                  {en ? 'Back' : 'Quay lại'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={loggingIn}
+                  className="btn-solid flex-1"
+                >
+                  {loggingIn ? (en ? 'Verifying...' : 'Đang kiểm tra...') : en ? 'Verify' : 'Xác nhận'}
+                </button>
+              </div>
+
+              <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-soft)] pt-3">
+                {en
+                  ? 'Codes refresh every 30 seconds. Make sure your phone clock is set to automatic time.'
+                  : 'Mã tự đổi mỗi 30 giây. Nếu nhập đúng mà vẫn báo lỗi, hãy kiểm tra đồng hồ điện thoại đã bật đặt giờ tự động và Vercel đã Redeploy sau khi lưu ADMIN_TOTP_SECRET.'}
+              </p>
+            </form>
+          </div>
+        )}
       </div>
     );
   }
