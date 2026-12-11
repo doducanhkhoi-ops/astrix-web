@@ -304,16 +304,19 @@ function ShopContent() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 morph-enter">
           {filteredProducts.map((product) => {
             const isWished = wishlist.includes(product.id);
+            const hasHover = Boolean(product.hoverImage?.trim() && product.hoverImage.trim() !== product.image.trim());
             return (
               <article
                 key={product.id}
                 className="min-w-0 bg-[var(--bg-card)] border border-[var(--border-soft)] flex flex-col justify-between transition-colors hover:border-[var(--accent-muted)]"
               >
                 <div>
-                  <div className="media-frame-square border-0 border-b border-[var(--border-soft)]">
+                  <div className={`media-frame-square border-0 border-b border-[var(--border-soft)]${hasHover ? '' : ' no-hover-swap'}`}>
                     <Link href={`/product?id=${product.id}`} className="block relative w-full h-full">
                       <img src={product.image} alt={product.name} className="img-main" />
-                      <img src={product.hoverImage || product.image} alt={`${product.name} khi đeo`} className="img-hover" />
+                      {hasHover && (
+                        <img src={product.hoverImage} alt={`${product.name} khi đeo`} className="img-hover" />
+                      )}
                     </Link>
                     <span
                       className={`absolute top-2 left-2 sm:top-2.5 sm:left-2.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${getBadgeStyle(product.badge)}`}

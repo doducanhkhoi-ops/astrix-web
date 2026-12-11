@@ -36,6 +36,7 @@ export function AdminProductEditorModal({
   const [badge, setBadge] = useState('Mới');
   const [stock, setStock] = useState(12);
   const [image, setImage] = useState('/astrix-sample-images/products/1_main.jpg');
+  const [hasHoverImage, setHasHoverImage] = useState(true);
   const [hoverImage, setHoverImage] = useState('/astrix-sample-images/products/1_hover.jpg');
   const [model3dUrl, setModel3dUrl] = useState('');
   const [uploadingKind, setUploadingKind] = useState<'image' | 'hoverImage' | 'model3d' | null>(null);
@@ -55,7 +56,11 @@ export function AdminProductEditorModal({
       setBadge(initialProduct.badge || 'Bạc 925');
       setStock(initialProduct.stock ?? 10);
       setImage(initialProduct.image);
-      setHoverImage(initialProduct.hoverImage || initialProduct.image);
+      const initialHasHover = Boolean(
+        initialProduct.hoverImage?.trim() && initialProduct.hoverImage.trim() !== initialProduct.image.trim()
+      );
+      setHasHoverImage(initialHasHover);
+      setHoverImage(initialHasHover ? initialProduct.hoverImage : '');
       setModel3dUrl(initialProduct.model3dUrl || '');
       setShortDesc(initialProduct.shortDesc || '');
       setShortDescEn(initialProduct.shortDescEn || '');
@@ -70,6 +75,7 @@ export function AdminProductEditorModal({
       setBadge('Mới');
       setStock(12);
       setImage('/astrix-sample-images/products/1_main.jpg');
+      setHasHoverImage(true);
       setHoverImage('/astrix-sample-images/products/1_hover.jpg');
       setModel3dUrl('');
       setShortDesc('');
@@ -132,7 +138,7 @@ export function AdminProductEditorModal({
           badge,
           stock,
           image,
-          hoverImage,
+          hoverImage: hasHoverImage ? hoverImage.trim() : '',
           model3dUrl,
           shortDesc,
           shortDescEn,
@@ -336,28 +342,48 @@ export function AdminProductEditorModal({
             <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
           </div>
           <div>
-            <label className="block font-semibold mb-1">Ảnh khi đeo (Hover)</label>
-            <div className="flex gap-1.5">
-              <input
-                value={hoverImage}
-                onChange={(e) => setHoverImage(e.target.value)}
-                className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-              />
-              <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
-                {uploadingKind === 'hoverImage' ? 'Đang tải...' : 'Import'}
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="font-semibold">Ảnh khi đeo (Hover)</label>
+              <label className="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none">
                 <input
-                  type="file"
-                  accept=".jpg,.jpeg,.png,.webp"
-                  className="sr-only"
-                  disabled={uploadingKind !== null}
-                  onChange={(e) => {
-                    void handleFileUpload(e.target.files?.[0], 'hoverImage');
-                    e.target.value = '';
-                  }}
+                  type="checkbox"
+                  checked={hasHoverImage}
+                  onChange={(e) => setHasHoverImage(e.target.checked)}
+                  className="accent-[var(--accent-warm)]"
                 />
+                <span>Có ảnh hover</span>
               </label>
             </div>
-            <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
+            {hasHoverImage ? (
+              <>
+                <div className="flex gap-1.5">
+                  <input
+                    value={hoverImage}
+                    onChange={(e) => setHoverImage(e.target.value)}
+                    placeholder="URL ảnh khi đeo..."
+                    className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                  />
+                  <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                    {uploadingKind === 'hoverImage' ? 'Đang tải...' : 'Import'}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp"
+                      className="sr-only"
+                      disabled={uploadingKind !== null}
+                      onChange={(e) => {
+                        void handleFileUpload(e.target.files?.[0], 'hoverImage');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] mt-1">JPG, PNG, WEBP · Tối đa 5MB</p>
+              </>
+            ) : (
+              <p className="text-[11px] text-[var(--text-secondary)] px-3 py-2 bg-[var(--bg-page)] border border-dashed border-[var(--border-soft)]">
+                Không dùng ảnh hover: di chuột vào sản phẩm sẽ chỉ nháy sáng nhẹ.
+              </p>
+            )}
           </div>
         </div>
 

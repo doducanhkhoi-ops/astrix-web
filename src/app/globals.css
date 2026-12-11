@@ -217,6 +217,37 @@ body {
   transform: scale(1);
 }
 
+@keyframes astrixImageFlash {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.media-frame-square.no-hover-swap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.12));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.media-frame-square.no-hover-swap:hover::after {
+  animation: astrixImageFlash 0.65s ease-out forwards;
+}
+
+.media-frame-square.no-hover-swap:hover .img-main {
+  opacity: 1;
+  filter: brightness(1.12);
+  transform: scale(1.02);
+}
+
 .media-frame-4x5 {
   position: relative;
   aspect-ratio: 4 / 5;

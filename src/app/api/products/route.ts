@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       sizes: Array.isArray(body.sizes) && body.sizes.length > 0 ? body.sizes : defaultSizes,
       defaultSize: body.defaultSize || defaultSizes[1] || defaultSizes[0],
       image: body.image?.trim() || '/astrix-sample-images/products/1_main.jpg',
-      hoverImage: body.hoverImage?.trim() || body.image?.trim() || '/astrix-sample-images/products/1_hover.jpg',
+      hoverImage: typeof body.hoverImage === 'string' ? body.hoverImage.trim() : '',
       shortDesc: body.shortDesc?.trim() || 'Trang sức bạc 925 chế tác thủ công tại xưởng ASTRIX.',
       shortDescEn: body.shortDescEn?.trim() || undefined,
       craftNote: body.craftNote?.trim() || 'Bạc 925 chuẩn tuổi, đánh sáng miễn phí trọn đời.',

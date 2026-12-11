@@ -66,6 +66,7 @@ export default function AdminPage() {
     stock: 10,
     badge: 'Mới',
     image: '/astrix-sample-images/products/1_main.jpg',
+    hasHoverImage: true,
     hoverImage: '/astrix-sample-images/products/1_hover.jpg',
     model3dUrl: '',
     shortDesc: '',
@@ -153,10 +154,14 @@ export default function AdminPage() {
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { hasHoverImage, ...restProd } = newProd;
     const res = await fetch('/api/products', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newProd)
+      body: JSON.stringify({
+        ...restProd,
+        hoverImage: hasHoverImage ? restProd.hoverImage.trim() : ''
+      })
     });
     const data = await res.json();
     if (data.ok) {
@@ -171,6 +176,7 @@ export default function AdminPage() {
         stock: 10,
         badge: 'Mới',
         image: '/astrix-sample-images/products/1_main.jpg',
+        hasHoverImage: true,
         hoverImage: '/astrix-sample-images/products/1_hover.jpg',
         model3dUrl: '',
         shortDesc: '',
@@ -738,35 +744,57 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">{en ? 'Hover Image (On-Body)' : 'Ảnh khi đeo (Hover)'}</label>
-                <div className="flex items-center gap-1.5">
-                  <img
-                    src={newProd.hoverImage || '/astrix-sample-images/products/1_hover.jpg'}
-                    alt=""
-                    className="w-9 h-9 object-cover border border-[var(--border-soft)] shrink-0 bg-[var(--bg-elevated)]"
-                  />
-                  <input
-                    value={newProd.hoverImage}
-                    onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
-                    className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
-                  />
-                  <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
-                    {uploadingField === 'hoverImage' ? (en ? 'Uploading...' : 'Đang tải...') : en ? 'Import' : 'Import ảnh'}
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="font-semibold">{en ? 'Hover Image (On-Body)' : 'Ảnh khi đeo (Hover)'}</label>
+                  <label className="flex items-center gap-1.5 text-[11px] font-medium cursor-pointer select-none">
                     <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp"
-                      className="sr-only"
-                      disabled={uploadingField !== null}
-                      onChange={(e) => {
-                        void handleUploadNewProdFile(e.target.files?.[0], 'hoverImage');
-                        e.target.value = '';
-                      }}
+                      type="checkbox"
+                      checked={newProd.hasHoverImage}
+                      onChange={(e) => setNewProd({ ...newProd, hasHoverImage: e.target.checked })}
+                      className="accent-[var(--accent-warm)]"
                     />
+                    <span>{en ? 'Use hover image' : 'Có ảnh hover'}</span>
                   </label>
                 </div>
-                <p className="text-[10px] text-[var(--text-secondary)] mt-1">
-                  {en ? 'Formats: JPG, PNG, WEBP · Max 5MB' : 'Định dạng: JPG, PNG, WEBP · Tối đa 5MB'}
-                </p>
+                {newProd.hasHoverImage ? (
+                  <>
+                    <div className="flex items-center gap-1.5">
+                      <img
+                        src={newProd.hoverImage || newProd.image || '/astrix-sample-images/products/1_hover.jpg'}
+                        alt=""
+                        className="w-9 h-9 object-cover border border-[var(--border-soft)] shrink-0 bg-[var(--bg-elevated)]"
+                      />
+                      <input
+                        value={newProd.hoverImage}
+                        onChange={(e) => setNewProd({ ...newProd, hoverImage: e.target.value })}
+                        placeholder={en ? 'Hover image URL...' : 'URL ảnh khi đeo...'}
+                        className="flex-1 min-w-0 px-3 py-2 bg-[var(--bg-page)] border border-[var(--border-soft)]"
+                      />
+                      <label className="btn-outline px-2.5 py-2 text-[11px] cursor-pointer shrink-0">
+                        {uploadingField === 'hoverImage' ? (en ? 'Uploading...' : 'Đang tải...') : en ? 'Import' : 'Import ảnh'}
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.webp"
+                          className="sr-only"
+                          disabled={uploadingField !== null}
+                          onChange={(e) => {
+                            void handleUploadNewProdFile(e.target.files?.[0], 'hoverImage');
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <p className="text-[10px] text-[var(--text-secondary)] mt-1">
+                      {en ? 'Formats: JPG, PNG, WEBP · Max 5MB' : 'Định dạng: JPG, PNG, WEBP · Tối đa 5MB'}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[11px] text-[var(--text-secondary)] px-3 py-2 bg-[var(--bg-page)] border border-dashed border-[var(--border-soft)]">
+                    {en
+                      ? 'No hover image: hovering the product card will subtly flash the main image.'
+                      : 'Không dùng ảnh hover: khi di chuột vào sản phẩm, ảnh chính sẽ chỉ nháy sáng nhẹ.'}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block font-semibold mb-1">{en ? '3D Model File (Studio 3D)' : 'File mô hình 3D (Studio 3D)'}</label>

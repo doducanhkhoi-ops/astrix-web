@@ -611,11 +611,13 @@ function ProductContent() {
           </Link>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-          {relatedProducts.map((rel) => (
+          {relatedProducts.map((rel) => {
+            const hasHover = Boolean(rel.hoverImage?.trim() && rel.hoverImage.trim() !== rel.image.trim());
+            return (
             <Link key={rel.id} href={`/product?id=${rel.id}`} className="group min-w-0 bg-[var(--bg-card)] border border-[var(--border-soft)] block">
-              <div className="media-frame-square border-0 border-b border-[var(--border-soft)]">
+              <div className={`media-frame-square border-0 border-b border-[var(--border-soft)]${hasHover ? '' : ' no-hover-swap'}`}>
                 <img src={rel.image} alt={getProductName(rel, lang)} className="img-main" />
-                <img src={rel.hoverImage} alt={getProductName(rel, lang)} className="img-hover" />
+                {hasHover && <img src={rel.hoverImage} alt={getProductName(rel, lang)} className="img-hover" />}
               </div>
               <div className="p-3 sm:p-4 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[10px]">
@@ -630,7 +632,8 @@ function ProductContent() {
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 
