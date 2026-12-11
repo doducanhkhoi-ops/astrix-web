@@ -19,7 +19,7 @@ const ORDER_STATUS_LABELS: Record<OrderStatus, { vi: string; en: string }> = {
 };
 
 export default function AdminPage() {
-  const { refreshAdminAuth, lang } = useStore();
+  const { refreshAdminAuth, signOut, lang } = useStore();
   const en = lang === 'en';
   const statusLabel = (st: OrderStatus) => (en ? ORDER_STATUS_LABELS[st].en : ORDER_STATUS_LABELS[st].vi);
   const [authChecked, setAuthChecked] = useState(false);
@@ -29,6 +29,8 @@ export default function AdminPage() {
   const [emailInput, setEmailInput] = useState('admin@astrix.vn');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [requires2fa, setRequires2fa] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -124,19 +126,30 @@ export default function AdminPage() {
       const res = await fetch('/api/admin/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput, password: passwordInput })
+        body: JSON.stringify({
+          email: emailInput,
+          password: passwordInput,
+          totpCode: requires2fa ? totpCode.trim() : undefined
+        })
       });
       const data = await res.json();
       if (!data.ok) {
+        if (data.requires2fa) {
+          setRequires2fa(true);
+        }
         setAuthError(
           en
-            ? 'Invalid admin email or password.'
+            ? data.requires2fa
+              ? 'Please enter the 6-digit Google Authenticator code.'
+              : 'Invalid admin email or password.'
             : data.message || 'Đăng nhập thất bại.'
         );
       } else {
         setAuthenticated(true);
         setAdminEmail(data.email);
         setPasswordInput('');
+        setRequires2fa(false);
+        setTotpCode('');
         await Promise.all([loadAdminData(), refreshAdminAuth()]);
       }
     } catch {
@@ -147,7 +160,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
-    await fetch('/api/admin/auth', { method: 'DELETE' });
+    await signOut();
     setAuthenticated(false);
     await refreshAdminAuth();
   };
@@ -429,6 +442,25 @@ export default function AdminPage() {
               </button>
             </div>
           </div>
+
+          {requires2fa && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider">
+                {en ? 'Google Authenticator Code' : 'Mã Google Authenticator (6 số)'}
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="000000"
+                className="w-full px-3 py-2 text-xs tracking-[0.3em] font-mono bg-[var(--bg-page)] border border-[var(--border-soft)]"
+              />
+            </div>
+          )}
 
           <button type="submit" disabled={loggingIn} className="btn-solid w-full">
             {loggingIn ? (en ? 'Verifying...' : 'Đang xác thực...') : en ? 'Sign In' : 'Đăng nhập Admin'}

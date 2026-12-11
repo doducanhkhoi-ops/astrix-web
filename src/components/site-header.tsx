@@ -73,7 +73,7 @@ const NAV_ITEMS_EN = [
 export function SiteHeader() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { cartCount, wishlist, savedBuilds, user, openOverlay, lang, setLang, theme, toggleTheme } = useStore();
+  const { cartCount, wishlist, savedBuilds, user, isAdmin, openOverlay, lang, setLang, theme, toggleTheme } = useStore();
   const ANNOUNCEMENTS = lang === 'en' ? ANNOUNCEMENTS_EN : ANNOUNCEMENTS_VI;
   const NAV_ITEMS = lang === 'en' ? NAV_ITEMS_EN : NAV_ITEMS_VI;
 
@@ -260,7 +260,7 @@ export function SiteHeader() {
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
             </svg>
             <span className="hidden md:inline w-[76px] text-left truncate">
-              {mounted && user ? user.name : lang === 'en' ? 'Sign in' : 'Đăng nhập'}
+              {mounted && (isAdmin ? 'Admin' : user ? user.name : lang === 'en' ? 'Sign in' : 'Đăng nhập')}
             </span>
           </button>
 

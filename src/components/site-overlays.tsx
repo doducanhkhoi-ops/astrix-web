@@ -37,7 +37,8 @@ export function SiteOverlays() {
     signInWithEmail,
     signOut,
     toastMessage,
-    lang
+    lang,
+    isAdmin
   } = useStore();
   const en = lang === 'en';
 
@@ -356,12 +357,24 @@ export function SiteOverlays() {
           <div className="pointer-events-auto w-full max-w-md bg-[var(--bg-page)] border border-[var(--border-soft)] p-6 space-y-5 morph-enter">
             <div className="flex items-center justify-between border-b border-[var(--border-soft)] pb-3">
               <h2 className="font-display text-2xl font-semibold">
-                {user ? (en ? 'ASTRIX Account' : 'Tài khoản ASTRIX') : en ? 'Sign in to ASTRIX' : 'Đăng nhập ASTRIX'}
+                {isAdmin || user ? (en ? 'ASTRIX Account' : 'Tài khoản ASTRIX') : en ? 'Sign in to ASTRIX' : 'Đăng nhập ASTRIX'}
               </h2>
               <button type="button" onClick={closeOverlays} className="text-lg px-2">×</button>
             </div>
 
-            {user ? (
+            {isAdmin ? (
+              <div className="space-y-4 text-xs">
+                <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-1">
+                  <div className="font-semibold text-sm">Admin</div>
+                  <div className="text-[11px] text-[var(--accent-warm)] uppercase tracking-wider pt-1">
+                    {en ? 'Signed in as Admin' : 'Đang đăng nhập với quyền Admin'}
+                  </div>
+                </div>
+                <button type="button" onClick={signOut} className="btn-outline w-full">
+                  {en ? 'Sign out' : 'Đăng xuất'}
+                </button>
+              </div>
+            ) : user ? (
               <div className="space-y-4 text-xs">
                 <div className="p-4 bg-[var(--bg-card)] border border-[var(--border-soft)] space-y-1">
                   <div className="font-semibold text-sm">{user.name}</div>

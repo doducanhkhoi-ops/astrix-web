@@ -381,6 +381,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (supabase && isSupabaseConfigured) {
       await supabase.auth.signOut();
     }
+    try {
+      await fetch('/api/admin/auth', { method: 'DELETE' });
+    } catch {
+      // ignore network error on logout
+    }
+    setIsAdmin(false);
+    setAdminModeActive(false);
     setUser(null);
     showToast('Đã đăng xuất tài khoản');
   }, [showToast]);

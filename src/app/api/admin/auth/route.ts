@@ -7,6 +7,7 @@ import {
   verifySessionToken
 } from '@/lib/admin-auth';
 import { getClientIp } from '@/lib/rate-limit';
+import { buildOtpAuthUri, generateTotpSecret, verifyTotpCode } from '@/lib/totp';
 
 export async function GET(req: NextRequest) {
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -14,7 +15,11 @@ export async function GET(req: NextRequest) {
   if (!session.valid) {
     return NextResponse.json({ authenticated: false }, { status: 200 });
   }
-  return NextResponse.json({ authenticated: true, email: session.email });
+  return NextResponse.json({
+    authenticated: true,
+    email: session.email,
+    twoFactorEnabled: Boolean(process.env.ADMIN_TOTP_SECRET?.trim())
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -27,12 +32,29 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = (await req.json()) as { email?: string; password?: string };
+    const body = (await req.json()) as { email?: string; password?: string; totpCode?: string };
     const email = body.email || '';
     const password = body.password || '';
+    const totpCode = body.totpCode?.trim() || '';
 
     if (!verifyAdminCredentials(email, password)) {
       return NextResponse.json({ ok: false, message: 'Email hoặc mật khẩu quản trị không đúng.' }, { status: 401 });
+    }
+
+    const totpSecret = process.env.ADMIN_TOTP_SECRET?.trim();
+    if (totpSecret) {
+      if (!totpCode) {
+        return NextResponse.json(
+          { ok: false, requires2fa: true, message: 'Vui lòng nhập mã 6 số từ Google Authenticator.' },
+          { status: 200 }
+        );
+      }
+      if (!verifyTotpCode(totpSecret, totpCode)) {
+        return NextResponse.json(
+          { ok: false, requires2fa: true, message: 'Mã xác thực 2 bước không đúng hoặc đã hết hạn.' },
+          { status: 401 }
+        );
+      }
     }
 
     const token = createSessionToken(email.trim().toLowerCase());
@@ -55,6 +77,17 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ ok: false, message: 'Dữ liệu đăng nhập không hợp lệ.' }, { status: 400 });
   }
+}
+
+export async function PUT(req: NextRequest) {
+  const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const session = verifySessionToken(token);
+  if (!session.valid || !session.email) {
+    return NextResponse.json({ ok: false, message: 'Cần quyền quản trị viên.' }, { status: 401 });
+  }
+  const secret = generateTotpSecret();
+  const otpauthUri = buildOtpAuthUri(session.email, secret);
+  return NextResponse.json({ ok: true, secret, otpauthUri });
 }
 
 export async function DELETE() {
